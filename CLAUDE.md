@@ -27,6 +27,14 @@ A family wall calendar in the style of Skylight: a Lenovo tablet on the wall plu
 | Calendars | Google Calendar and Apple iCloud, synced on the server (Firebase Functions); iCloud through CalDAV with an app-specific password |
 | Hosting | Firebase Hosting for the PWA |
 
+## How the code is organized
+
+- Screens read data only through the `CalendarStore` interface (`src/data/store.ts`). Today it's `sampleStore.ts`; Firebase will be another implementation, so screens don't change.
+- Screens at least `TABLET_MIN_WIDTH` (900 dp) wide get the wall-tablet layout, and narrower ones get the phone layout. The same components handle both.
+- Date logic lives in `src/lib/dates.ts`, uses no imports, and is tested with Node's built-in test runner (`npm test`).
+- Before finishing a change, run `npm test`, `npm run typecheck`, and `npm run export:web` (the web build is what iPhones use).
+- Expo's online version check is blocked in cloud sessions. Install packages with `EXPO_OFFLINE=1 npx expo install <package>`.
+
 ## Version 1 features
 
 - Family calendar: day, week and month views, a color per family member, merged Google and iCloud calendars

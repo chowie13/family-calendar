@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Family Calendar",
+    "slug": "family-calendar",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.chowie13.familycalendar"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.chowie13.familycalendar"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Family Calendar",
+      "shortName": "Calendar",
+      "display": "standalone",
+      "themeColor": "#2F6F62",
+      "backgroundColor": "#F7F4EF"
+    },
+    "backgroundColor": "#F7F4EF"
+  }
+}

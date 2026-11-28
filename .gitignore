@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+.env*
+!.env.example
+# Generated native projects (Expo Continuous Native Generation)
+/android
+/ios

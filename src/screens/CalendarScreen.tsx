@@ -1,0 +1,123 @@
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { DayView } from '../components/DayView';
+import { Header } from '../components/Header';
+import { MonthView } from '../components/MonthView';
+import { WeekView } from '../components/WeekView';
+import { useEvents, useMembers } from '../data/StoreContext';
+import {
+  addDays,
+  addMonths,
+  monthGridDays,
+  MONTH_NAMES,
+  startOfDay,
+  WEEKDAY_NAMES,
+  weekDays,
+} from '../lib/dates';
+import { filterByMembers } from '../lib/events';
+import { TABLET_MIN_WIDTH } from '../theme';
+import type { CalendarView, MemberId } from '../types';
+
+/** The current time, updated at the start of every minute. */
+function useNow(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const d = new Date();
+      setNow(d);
+      timer = setTimeout(tick, 60_000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 50);
+    };
+    tick();
+    return () => clearTimeout(timer);
+  }, []);
+  return now;
+}
+
+function rangeFor(view: CalendarView, anchor: Date): [Date, Date] {
+  if (view === 'day') return [startOfDay(anchor), addDays(startOfDay(anchor), 1)];
+  const days = view === 'week' ? weekDays(anchor) : monthGridDays(anchor);
+  return [days[0], addDays(days[days.length - 1], 1)];
+}
+
+function titleFor(view: CalendarView, anchor: Date, wide: boolean): string {
+  if (view === 'month') return `${MONTH_NAMES[anchor.getMonth()]} ${anchor.getFullYear()}`;
+  if (view === 'day') {
+    const weekday = WEEKDAY_NAMES[anchor.getDay()];
+    const month = MONTH_NAMES[anchor.getMonth()];
+    return wide
+      ? `${weekday}, ${month} ${anchor.getDate()}`
+      : `${weekday.slice(0, 3)}, ${month.slice(0, 3)} ${anchor.getDate()}`;
+  }
+  const [first, , , , , , last] = weekDays(anchor);
+  const firstLabel = `${MONTH_NAMES[first.getMonth()].slice(0, 3)} ${first.getDate()}`;
+  const lastLabel =
+    first.getMonth() === last.getMonth()
+      ? `${last.getDate()}`
+      : `${MONTH_NAMES[last.getMonth()].slice(0, 3)} ${last.getDate()}`;
+  return wide ? `${firstLabel} – ${lastLabel}, ${last.getFullYear()}` : `${firstLabel} – ${lastLabel}`;
+}
+
+export function CalendarScreen() {
+  const { width } = useWindowDimensions();
+  const wide = width >= TABLET_MIN_WIDTH;
+
+  const now = useNow();
+  const today = startOfDay(now);
+  const [view, setView] = useState<CalendarView>(wide ? 'week' : 'day');
+  const [anchor, setAnchor] = useState(today);
+  const [selected, setSelected] = useState<ReadonlySet<MemberId>>(new Set());
+
+  const members = useMembers();
+  const [from, to] = rangeFor(view, anchor);
+  const allEvents = useEvents(from, to);
+  const events = useMemo(() => filterByMembers(allEvents, selected), [allEvents, selected]);
+
+  const step = (dir: 1 | -1) =>
+    setAnchor((a) => (view === 'month' ? addMonths(a, dir) : addDays(a, view === 'week' ? 7 * dir : dir)));
+
+  const toggleMember = (id: MemberId) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  return (
+    <View style={styles.screen}>
+      <Header
+        now={now}
+        title={titleFor(view, anchor, wide)}
+        view={view}
+        onViewChange={setView}
+        onPrev={() => step(-1)}
+        onNext={() => step(1)}
+        onToday={() => setAnchor(today)}
+        members={members}
+        selected={selected}
+        onToggleMember={toggleMember}
+        wide={wide}
+      />
+      {view === 'week' && <WeekView anchor={anchor} today={today} events={events} members={members} wide={wide} />}
+      {view === 'month' && (
+        <MonthView
+          anchor={anchor}
+          today={today}
+          events={events}
+          members={members}
+          wide={wide}
+          onSelectDay={(d) => {
+            setAnchor(d);
+            setView('day');
+          }}
+        />
+      )}
+      {view === 'day' && <DayView day={anchor} events={events} members={members} wide={wide} />}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+});
