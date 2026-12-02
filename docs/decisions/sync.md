@@ -30,6 +30,14 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **Photos are the heaviest thing.** Recipe photos and a future photo screensaver need storage and resizing. Phones should shrink photos before sending them, and the tablet should keep only screen-sized copies.
 - **What would make it too slow:** video, on-device AI (e.g. reading a photo of a flyer), thousands of full-size photos, or one tablet serving several families. If a feature heads that way, Claude says so before building it.
 
+**Greg's tablet has 2 GB of RAM** (checked 2026-12-02), the smaller of the two versions. That's still enough, with care:
+
+- Android 10 itself uses about half of the memory, so the app should stay at roughly **250 MB or less** (Claude's estimate, to check on the tablet).
+- **Photos:** load them at screen size, never full size, and keep only a few in memory at once. A full-size phone photo takes about 50 MB of memory to display.
+- **Data:** keep it in an on-device database and load only what a screen needs, e.g. the visible month, not every event ever.
+- **One app:** the tablet runs only this app. Disable or uninstall unused apps and use a plain (not live) wallpaper.
+- **Judge speed on a real build.** A development version, such as through Expo Go, is much slower than the installed app.
+
 Practical needs for a base device, whatever the model:
 
 - **The app stays open full-screen** (kiosk mode), so Android doesn't close it to save battery. Turn off battery optimization for the app.
