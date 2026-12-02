@@ -2,6 +2,20 @@
 
 A family wall calendar: a Lenovo tablet on the wall plus phones, all kept in sync.
 
+**Before building anything about what a screen shows or stores, check the area's file in `docs/decisions/`. If it isn't decided there, ask Greg (the owner). Don't assume.**
+
+Project context (loaded automatically):
+
+@docs/overview.md
+@docs/decisions/README.md
+@docs/decisions/calendar.md
+@docs/decisions/chores.md
+@docs/decisions/recipes-groceries.md
+@docs/decisions/gift-lists.md
+@docs/decisions/goals.md
+@docs/decisions/family-devices.md
+@docs/decisions/sync.md
+
 ## Devices
 
 - **Wall tablet:** Lenovo Tab M10 FHD Plus (2nd Gen), model TB-X606F, 10.3" 1920x1200, MediaTek Helio P22T, Android 10 at most. The chip is slow, so keep the app light: avoid heavy animations and large libraries. Runs in kiosk mode (Android lock task), starts at boot, keeps the screen on.
@@ -32,24 +46,21 @@ The app may become a product, so it must not copy other companies:
 | Part | Choice |
 | --- | --- |
 | Apps | React Native with Expo (TypeScript): one codebase for the tablet, Android phones, the web/PWA, and iOS later |
-| Data and sync | Firebase Firestore (live sync, offline) |
-| Notifications | Firebase Cloud Messaging: web push for iPhones now, native push on Android |
-| Calendars | Google Calendar and Apple iCloud, synced on the server (Firebase Functions); iCloud through CalDAV with an app-specific password |
-| Hosting | Firebase Hosting for the PWA |
+| Data and sync | Two ways (Greg, 2026-12-02): **Wi-Fi sync** between the family's devices, and later a **paid server subscription**. Each device keeps its own copy of the data. Details and open questions in `docs/decisions/sync.md`. (Replaces the earlier all-Firebase plan.) |
+| Notifications | Reminders scheduled on the device; instant alerts anywhere need the paid server. See `docs/decisions/sync.md` |
+| Calendars | Google Calendar and Apple iCloud; iCloud through CalDAV with an app-specific password. Fetched by the tablet with Wi-Fi sync, or by the server with the subscription |
+| Server and hosting | For the paid subscription, later: Firebase or another service, not chosen yet |
 
 ## How the code is organized
 
-- Screens read data only through the `CalendarStore` interface (`src/data/store.ts`). Today it's `sampleStore.ts`; Firebase will be another implementation, so screens don't change.
+- Screens read data only through the `CalendarStore` interface (`src/data/store.ts`). Today it's `sampleStore.ts`; the Wi-Fi sync and the paid server will be other implementations, so screens don't change.
 - Screens at least `TABLET_MIN_WIDTH` (900 dp) wide get the wall-tablet layout, and narrower ones get the phone layout. The same components handle both.
 - Date logic lives in `src/lib/dates.ts`, uses no imports, and is tested with Node's built-in test runner (`npm test`).
 - Before finishing a change, run `npm test`, `npm run typecheck`, and `npm run export:web` (the web build is what iPhones use).
 - Expo's online version check is blocked in cloud sessions. Install packages with `EXPO_OFFLINE=1 npx expo install <package>`.
 
-## Version 1 features
+## Areas
 
-- Family calendar: day, week and month views, a color per family member, merged Google and iCloud calendars
-- Chore charts per person
-- Shared lists (grocery, to-do)
-- Pop-up notifications on every device
+Calendar (appointments, scheduled tasks), chores, recipes, grocery lists, private gift lists, goals, family and devices, and sync. One scope file each in `docs/decisions/`; the list and status are in `docs/overview.md`.
 
-Later: meal planner, photo screensaver, rewards, and a native iPhone app.
+When Greg decides something, update the area's file in the same change and tick off its open question.

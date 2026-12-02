@@ -12,7 +12,7 @@ The calendar screen is built, running on **sample data**:
 - **Header:** a live clock, Day/Week/Month, previous/next and Today, and member chips that filter the calendar.
 - **Tablet screen:** stays on while the app is open.
 
-Not built yet: Firebase, Google/iCloud sync, adding events, chores, lists, notifications, kiosk mode.
+Not built yet: saving and sync, Google/iCloud, adding events, chores, recipes, grocery lists, gift lists, goals, notifications, kiosk mode. The plan for each area is in `docs/`.
 
 ## Run it
 
