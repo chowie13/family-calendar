@@ -6,6 +6,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 - **Everyone has their own device**, and the devices stay in sync (Greg, 2026-12-02).
 - There's a **shared wall tablet** (the Lenovo Tab M10 FHD Plus) and **phones, both iPhone and Android** (Greg, 2026-11-27).
+- The wall tablet is also the **base device** for Wi-Fi sync: it stays at home on the Wi-Fi all the time and everyone's devices sync with it (Greg, 2026-12-02). See [sync.md](sync.md).
 - Pop-up **notifications** on each person's device (Greg, 2026-11-28).
 
 ## Built

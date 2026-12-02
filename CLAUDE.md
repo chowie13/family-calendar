@@ -19,6 +19,8 @@ Project context (loaded automatically):
 ## Devices
 
 - **Wall tablet:** Lenovo Tab M10 FHD Plus (2nd Gen), model TB-X606F, 10.3" 1920x1200, MediaTek Helio P22T, Android 10 at most. The chip is slow, so keep the app light: avoid heavy animations and large libraries. Runs in kiosk mode (Android lock task), starts at boot, keeps the screen on.
+  - It is also the **base device** for Wi-Fi sync (Greg, 2026-12-02): always on the home Wi-Fi, and everyone's devices sync with it. The hub code is Android-only, behind a platform check.
+  - **Performance rule (Greg's instruction):** Greg wants to use this tablet. If a feature or design would be too heavy for it (video, on-device AI, lots of full-size photos, big libraries, heavy animations), tell Greg before building it, and say what it would need instead.
 - **Android phones:** the native app, installed from the APK (no Play Store for now).
 - **iPhones:** for now, the same code exported as a **web app (PWA)**, added to the Home Screen, with web push notifications (needs iOS 16.4+). This avoids the $99/year Apple Developer fee.
 

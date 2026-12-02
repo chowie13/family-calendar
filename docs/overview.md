@@ -20,7 +20,7 @@ A family organizer: a wall tablet plus each family member's own phone or tablet,
 ## Devices
 
 - **Everyone has their own device**, and they all sync (Greg, 2026-12-02).
-- **The wall tablet:** a Lenovo Tab M10 FHD Plus (2nd Gen), model TB-X606F, running Android 10.
+- **The wall tablet** (the **base device**): a Lenovo Tab M10 FHD Plus (2nd Gen), model TB-X606F, running Android 10. It stays on the home Wi-Fi all the time, and everyone's devices sync with it (Greg, 2026-12-02).
 - **Phones:** iPhone and Android. iPhones use a web app (PWA) until a native iPhone app is built, which avoids Apple's $99/year fee. The code must stay iPhone-compatible (see `CLAUDE.md`).
 
 ## What's built (as of 2026-12-02)
