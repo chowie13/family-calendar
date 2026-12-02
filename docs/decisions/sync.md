@@ -30,7 +30,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **Photos are the heaviest thing.** Recipe photos and a future photo screensaver need storage and resizing. Phones should shrink photos before sending them, and the tablet should keep only screen-sized copies.
 - **What would make it too slow:** video, on-device AI (e.g. reading a photo of a flyer), thousands of full-size photos, or one tablet serving several families. If a feature heads that way, Claude says so before building it.
 
-**Greg's tablet has 2 GB of RAM** (checked 2026-12-02), the smaller of the two versions. That's still enough, with care:
+**Greg's tablet has 2 GB of RAM and Android 10** (checked 2026-12-02, with Lenovo's last update from September 2023). 2 GB is the smaller of the two versions. That's still enough, with care:
 
 - Android 10 itself uses about half of the memory, so the app should stay at roughly **250 MB or less** (Claude's estimate, to check on the tablet).
 - **Photos:** load them at screen size, never full size, and keep only a few in memory at once. A full-size phone photo takes about 50 MB of memory to display.
@@ -43,6 +43,7 @@ Practical needs for a base device, whatever the model:
 - **The app stays open full-screen** (kiosk mode), so Android doesn't close it to save battery. Turn off battery optimization for the app.
 - **A fixed address on the network:** the router "reserves" the tablet's IP address, and phones also find it by name on the network, so a router restart doesn't break syncing.
 - **Battery wear:** a tablet plugged in 24/7 for years can get a swollen battery. Use a battery protection setting that stops charging at about 60–80% if the tablet has one, or else a smart plug that charges it a few hours a day. Check the battery now and then.
+  - Greg's Lenovo has **Battery protection mode** (Settings → Battery), which stops charging at 60%: keep it on. Its **Battery Manager** may also restrict apps it thinks drain the battery, so exempt this app once it's installed.
 - **Old Android:** this tablet's Android 10 no longer gets security updates. The hub must only be reachable inside the home network: never open it to the internet (no "port forwarding" on the router).
 
 ## Limits of Wi-Fi-only to decide on
