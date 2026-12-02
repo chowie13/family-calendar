@@ -19,7 +19,7 @@ Project context (loaded automatically):
 ## Devices
 
 - **Wall tablet:** Lenovo Tab M10 FHD Plus (2nd Gen), model TB-X606F, 10.3" 1920x1200, MediaTek Helio P22T, **2 GB of RAM** (Greg checked, 2026-12-02), Android 10 at most. The chip is slow and memory is tight, so keep the app light (see the memory budget in `docs/decisions/sync.md`): avoid heavy animations and large libraries. Runs in kiosk mode (Android lock task), starts at boot, keeps the screen on.
-  - It is also the **base device** for Wi-Fi sync (Greg, 2026-12-02): always on the home Wi-Fi, and everyone's devices sync with it. The hub code is Android-only, behind a platform check.
+  - It is also the **sync device** for Wi-Fi sync (Greg, 2026-12-02): always on the home Wi-Fi, and everyone's devices sync with it. The hub code is Android-only, behind a platform check.
   - **Performance rule (Greg's instruction):** Greg wants to use this tablet. If a feature or design would be too heavy for it (video, on-device AI, lots of full-size photos, big libraries, heavy animations), tell Greg before building it, and say what it would need instead.
 - **Android phones:** the native app, installed from the APK (no Play Store for now).
 - **iPhones:** the **native app** (Greg, 2026-12-02), which needs the Apple Developer account ($99/year) once it's installed on iPhones. **The web app (PWA) is scrapped** (Greg, 2026-12-02).
@@ -29,9 +29,9 @@ Project context (loaded automatically):
 **The app runs natively on Android and iPhone** (Greg, 2026-11-28; web app dropped 2026-12-02). All code must work on both:
 
 - Use only libraries that support both Android and iOS in Expo. Check each new dependency before adding it.
-- Keep Android-only features (kiosk / lock task, start at boot, the base-device hub) behind a platform check or in an Expo config plugin, so the iOS build still compiles and runs.
+- Keep Android-only features (kiosk / lock task, start at boot, the sync-device hub) behind a platform check or in an Expo config plugin, so the iOS build still compiles and runs.
 - Put notifications behind one module, so callers don't depend on the platform.
-- Don't use Android-only APIs (for example, reading the device calendar) for core features. Calendar data comes from the base device or the server.
+- Don't use Android-only APIs (for example, reading the device calendar) for core features. Calendar data comes from the sync device or the server.
 - **Web is not a target.** The Expo web build is kept only as a development preview (Claude's choice: it lets cloud sessions screenshot the screens). Don't let it limit any choice, and drop it if it gets in the way.
 
 ## Original work only (owner's instruction)
