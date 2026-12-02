@@ -22,6 +22,7 @@ Project context (loaded automatically):
   - It is also the **sync device** for Wi-Fi sync (Greg, 2026-12-02): always on the home Wi-Fi, and everyone's devices sync with it. The sync-device code must run on Android and iPhone, since a phone can be the sync device (Greg, 2026-12-02).
   - **Performance rule (Greg's instruction):** Greg wants to use this tablet. If a feature or design would be too heavy for it (video, on-device AI, lots of full-size photos, big libraries, heavy animations), tell Greg before building it, and say what it would need instead.
 - **Android phones:** the native app, installed from the APK (no Play Store for now).
+- **Windows computers** (Greg, 2026-12-02): can be the sync device. First a small sync-device program (background icon, setup and approvals, no calendar screens); the full app on computers comes later. Mac and Linux aren't planned.
 - **iPhones:** the **native app** (Greg, 2026-12-02), which needs the Apple Developer account ($99/year) once it's installed on iPhones. **The web app (PWA) is scrapped** (Greg, 2026-12-02).
 
 ## iPhone compatibility rule (owner's instruction)
@@ -32,7 +33,7 @@ Project context (loaded automatically):
 - Keep Android-only features (kiosk / lock task, start at boot) behind a platform check or in an Expo config plugin, so the iOS build still compiles and runs.
 - Put notifications behind one module, so callers don't depend on the platform.
 - Don't use Android-only APIs (for example, reading the device calendar) for core features. Calendar data comes from the sync device or the server.
-- **Web is not a target.** The Expo web build is kept only as a development preview (Claude's choice: it lets cloud sessions screenshot the screens). Don't let it limit any choice, and drop it if it gets in the way.
+- **Web is not a target for now.** The Expo web build is kept as a development preview (Claude's choice: it lets cloud sessions screenshot the screens). The full computer app planned for later may reuse it (Greg, 2026-12-02), so keep it building while that's cheap, but don't let it limit any choice.
 
 ## Original work only (owner's instruction)
 
@@ -58,6 +59,7 @@ The app may become a product, so it must not copy other companies:
 
 - Screens read data only through the `CalendarStore` interface (`src/data/store.ts`). Today it's `sampleStore.ts`; the Wi-Fi sync and the paid server will be other implementations, so screens don't change.
 - Screens at least `TABLET_MIN_WIDTH` (900 dp) wide get the wall-tablet layout, and narrower ones get the phone layout. The same components handle both.
+- **Sync logic must be plain TypeScript** with no React Native or Expo imports, so the Windows sync-device program can reuse it. Platform parts (storage, networking) go behind small interfaces.
 - Date logic lives in `src/lib/dates.ts`, uses no imports, and is tested with Node's built-in test runner (`npm test`).
 - Before finishing a change, run `npm test` and `npm run typecheck`. `npm run export:web` builds the development preview.
 - Expo's online version check is blocked in cloud sessions. Install packages with `EXPO_OFFLINE=1 npx expo install <package>`.

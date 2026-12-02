@@ -9,6 +9,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   2. **A paid server subscription:** sync through an internet server. This comes **later**.
 - **Wi-Fi sync needs a sync device** (Greg, 2026-12-02): one device that stays at home on the Wi-Fi all the time, so everyone's devices can sync with it. It will usually be a **cheap tablet hung on the wall**, which is also the family's wall screen. For Greg's family it's the Lenovo Tab M10 FHD Plus, as long as it's fast enough (see "Can the Lenovo tablet be the sync device?" below).
 - **It's called the sync device** (Greg, 2026-12-02; formerly "base device"). It's usually a Stationary device such as the wall tablet, but **it can be changed**, and a family with **no Stationary device** (e.g. a couple with two phones) uses a phone as the sync device. Device modes are in [family-devices.md](family-devices.md).
+- **A Windows computer can be the sync device** (Greg, 2026-12-02). First comes a **small sync-device program** for Windows; the **full app on computers comes later**. Mac and Linux aren't planned for now.
 - **iPhones get the native app, and the web app is scrapped** (Greg, 2026-12-02). So iPhones can use Wi-Fi sync like Android phones. Greg will pay for the subscription when it's needed.
 - **This replaces the earlier plan** (2026-11-28) to sync everything through Firebase. Firebase, or another server, now belongs to the paid subscription.
 
@@ -46,6 +47,18 @@ Practical needs for a sync device, whatever the model:
 - **Battery wear:** a tablet plugged in 24/7 for years can get a swollen battery. Use a battery protection setting that stops charging at about 60–80% if the tablet has one, or else a smart plug that charges it a few hours a day. Check the battery now and then.
   - Greg's Lenovo has **Battery protection mode** (Settings → Battery), which stops charging at 60%: keep it on. Its **Battery Manager** may also restrict apps it thinks drain the battery, so exempt this app once it's installed.
 - **Old Android:** this tablet's Android 10 no longer gets security updates. The hub must only be reachable inside the home network: never open it to the internet (no "port forwarding" on the router).
+
+## A Windows computer as the sync device (Claude's notes, not decided)
+
+- **What the first version is:** a small program that runs in the background, shown as an icon by the clock. It has a simple window for setting up the family, approving devices and showing sync status, but no calendar screens.
+- **Shared code:** the sync logic is written once in plain TypeScript, without phone-only parts, and is used by both the phone app and the Windows program.
+- **What the computer needs:**
+  - **No sleeping:** set Windows so the computer never sleeps while plugged in. A sleeping computer can't sync.
+  - **Start with Windows:** the program starts automatically when the computer turns on.
+  - **Firewall:** Windows asks once whether to allow the program on the network. Allow it on **private** (home) networks only.
+  - **Laptops** leave the house, so a desktop or a laptop that stays home is better.
+- **Signing:** without a code-signing certificate, Windows shows a "Windows protected your PC" warning when installing. That's fine for the family; a product needs a certificate (roughly $100–400 a year).
+- **Not chosen yet:** what the Windows program is built with. Options include Electron, which could later carry the full app too but is a large download, or a lighter tool. Claude will recommend one when it's time to build it.
 
 ## Limits of Wi-Fi-only to decide on
 
