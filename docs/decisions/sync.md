@@ -8,6 +8,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   1. **Wi-Fi:** devices sync with each other over the home network, with no paid server.
   2. **A paid server subscription:** sync through an internet server. This comes **later**.
 - **Wi-Fi sync needs a base device** (Greg, 2026-12-02): one device that stays at home on the Wi-Fi all the time, so everyone's devices can sync with it. It will usually be a **cheap tablet hung on the wall**, which is also the family's wall screen. For Greg's family it's the Lenovo Tab M10 FHD Plus, as long as it's fast enough (see "Can the Lenovo tablet be the base device?" below).
+- **iPhones get the native app, and the web app is scrapped** (Greg, 2026-12-02). So iPhones can use Wi-Fi sync like Android phones. Greg will pay for the subscription when it's needed.
 - **This replaces the earlier plan** (2026-11-28) to sync everything through Firebase. Firebase, or another server, now belongs to the paid subscription.
 
 ## Built
@@ -41,11 +42,9 @@ Practical needs for a base device, whatever the model:
 These come from how phones and browsers work, not from our design:
 
 1. **Away from home, nothing syncs.** Adding to the grocery list at the store reaches the family only when you're back home. Calendar changes made at work wait too.
-2. **iPhones on the web app (PWA) probably can't use Wi-Fi sync.** Browsers block a secure website from talking directly to a device on the home network, and can't search the network for the tablet. Realistic options:
-   - iPhones need the paid server until a native iPhone app exists (which needs the $99/year Apple account).
-   - Or a free server for iPhones only, which undercuts the paid plan.
+2. **Syncing in the background is limited, especially on iPhone.** iPhones let apps run in the background only briefly and when iOS chooses. Phones reliably sync when the app is opened on home Wi-Fi, and only sometimes in the background. iPhones also ask once for permission to use the local network. (The earlier web-app problem is gone: the web app was scrapped on 2026-12-02.)
 3. **Notifications:**
-   - Reminders for things already on your device (an appointment at 3 PM) can be scheduled on the device itself, with no server. This needs a native app; it works on Android now, and on iPhone once there's a native iPhone app.
+   - Reminders for things already on your device (an appointment at 3 PM) can be scheduled on the device itself, with no server, on Android and iPhone.
    - "Someone just added something" alerts only arrive when your phone is on home Wi-Fi with the app syncing in the background. Android may limit this to save battery. Instant alerts anywhere need a server.
 4. **Google and iCloud calendars:** with Wi-Fi only, the tablet itself would fetch them over the internet and share them with the phones. The family's Google sign-in and iCloud password would then be stored on the tablet.
 5. **Backups:** with no server, the data lives only on the family's devices. If the tablet breaks, the other devices still have copies, but an export or backup option is wise.
@@ -53,7 +52,7 @@ These come from how phones and browsers work, not from our design:
 ## Open questions
 
 - [x] Wi-Fi sync: is the wall tablet the hub, or should any device sync with any other? The base device, a wall tablet, is the hub (Greg, 2026-12-02).
-- [ ] iPhones until there's a native app: require the paid server, or something else (see limit 2)?
+- [x] iPhones until there's a native app: require the paid server, or something else? Neither: iPhones get the native app and the web app is scrapped (Greg, 2026-12-02).
 - [ ] Is it acceptable that nothing syncs away from home without the subscription (limit 1)?
 - [ ] Paid subscription: what's included beyond syncing anywhere (instant notifications, backups, Google and iCloud sync done by the server)? Price is for later.
 - [ ] Can a family switch between the two, keeping their data?

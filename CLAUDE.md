@@ -22,16 +22,17 @@ Project context (loaded automatically):
   - It is also the **base device** for Wi-Fi sync (Greg, 2026-12-02): always on the home Wi-Fi, and everyone's devices sync with it. The hub code is Android-only, behind a platform check.
   - **Performance rule (Greg's instruction):** Greg wants to use this tablet. If a feature or design would be too heavy for it (video, on-device AI, lots of full-size photos, big libraries, heavy animations), tell Greg before building it, and say what it would need instead.
 - **Android phones:** the native app, installed from the APK (no Play Store for now).
-- **iPhones:** for now, the same code exported as a **web app (PWA)**, added to the Home Screen, with web push notifications (needs iOS 16.4+). This avoids the $99/year Apple Developer fee.
+- **iPhones:** the **native app** (Greg, 2026-12-02), which needs the Apple Developer account ($99/year) once it's installed on iPhones. **The web app (PWA) is scrapped** (Greg, 2026-12-02).
 
 ## iPhone compatibility rule (owner's instruction)
 
-**It will eventually be a native iPhone app** once the Apple Developer account is bought. All code must stay compatible with iOS:
+**The app runs natively on Android and iPhone** (Greg, 2026-11-28; web app dropped 2026-12-02). All code must work on both:
 
-- Use only libraries that support Android, iOS **and** web in Expo. Check each new dependency before adding it.
-- Keep Android-only features (kiosk / lock task, start at boot) behind a platform check or in an Expo config plugin, so the iOS and web builds still compile and run.
-- Put notifications behind one module that can use web push (PWA) now and native push (Expo / FCM / APNs) later without changing the callers.
-- Don't use Android-only APIs (for example, reading the device calendar) for core features. Calendar data comes from the server.
+- Use only libraries that support both Android and iOS in Expo. Check each new dependency before adding it.
+- Keep Android-only features (kiosk / lock task, start at boot, the base-device hub) behind a platform check or in an Expo config plugin, so the iOS build still compiles and runs.
+- Put notifications behind one module, so callers don't depend on the platform.
+- Don't use Android-only APIs (for example, reading the device calendar) for core features. Calendar data comes from the base device or the server.
+- **Web is not a target.** The Expo web build is kept only as a development preview (Claude's choice: it lets cloud sessions screenshot the screens). Don't let it limit any choice, and drop it if it gets in the way.
 
 ## Original work only (owner's instruction)
 
@@ -47,7 +48,7 @@ The app may become a product, so it must not copy other companies:
 
 | Part | Choice |
 | --- | --- |
-| Apps | React Native with Expo (TypeScript): one codebase for the tablet, Android phones, the web/PWA, and iOS later |
+| Apps | React Native with Expo (TypeScript): one codebase for the tablet, Android phones and iPhones |
 | Data and sync | Two ways (Greg, 2026-12-02): **Wi-Fi sync** between the family's devices, and later a **paid server subscription**. Each device keeps its own copy of the data. Details and open questions in `docs/decisions/sync.md`. (Replaces the earlier all-Firebase plan.) |
 | Notifications | Reminders scheduled on the device; instant alerts anywhere need the paid server. See `docs/decisions/sync.md` |
 | Calendars | Google Calendar and Apple iCloud; iCloud through CalDAV with an app-specific password. Fetched by the tablet with Wi-Fi sync, or by the server with the subscription |
@@ -58,7 +59,7 @@ The app may become a product, so it must not copy other companies:
 - Screens read data only through the `CalendarStore` interface (`src/data/store.ts`). Today it's `sampleStore.ts`; the Wi-Fi sync and the paid server will be other implementations, so screens don't change.
 - Screens at least `TABLET_MIN_WIDTH` (900 dp) wide get the wall-tablet layout, and narrower ones get the phone layout. The same components handle both.
 - Date logic lives in `src/lib/dates.ts`, uses no imports, and is tested with Node's built-in test runner (`npm test`).
-- Before finishing a change, run `npm test`, `npm run typecheck`, and `npm run export:web` (the web build is what iPhones use).
+- Before finishing a change, run `npm test` and `npm run typecheck`. `npm run export:web` builds the development preview.
 - Expo's online version check is blocked in cloud sessions. Install packages with `EXPO_OFFLINE=1 npx expo install <package>`.
 
 ## Areas

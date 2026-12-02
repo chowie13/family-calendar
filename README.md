@@ -29,7 +29,7 @@ Other commands:
 ```bash
 npm test             # date logic tests
 npm run typecheck    # TypeScript check
-npm run export:web   # builds the web version (the iPhone PWA) into dist/
+npm run export:web   # builds a browser preview into dist/ (for development only)
 ```
 
 ## Layout
