@@ -1,6 +1,6 @@
 # Family Calendar
 
-A family wall calendar in the style of Skylight: a Lenovo tablet on the wall plus phones, all kept in sync. See `CLAUDE.md` for the plan and the rules the code follows.
+A family wall calendar: a Lenovo tablet on the wall plus phones, all kept in sync. See `CLAUDE.md` for the plan and the rules the code follows.
 
 ## Status
 

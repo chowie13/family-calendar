@@ -1,6 +1,6 @@
 # Family Calendar
 
-A family wall calendar in the style of Skylight: a Lenovo tablet on the wall plus phones, all kept in sync.
+A family wall calendar: a Lenovo tablet on the wall plus phones, all kept in sync.
 
 ## Devices
 
@@ -16,6 +16,16 @@ A family wall calendar in the style of Skylight: a Lenovo tablet on the wall plu
 - Keep Android-only features (kiosk / lock task, start at boot) behind a platform check or in an Expo config plugin, so the iOS and web builds still compile and run.
 - Put notifications behind one module that can use web push (PWA) now and native push (Expo / FCM / APNs) later without changing the callers.
 - Don't use Android-only APIs (for example, reading the device calendar) for core features. Calendar data comes from the server.
+
+## Original work only (owner's instruction)
+
+The app may become a product, so it must not copy other companies:
+
+- Never use a competitor's name, logo, branded feature names (for example "Magic Import" or "Skylight Plus") or anything that sounds similar: not in the app, its name, store listings, keywords, marketing or public docs.
+- Never copy their code, icons, illustrations, wording, screenshots or onboarding text. Don't trace or recreate their screens; design our own look (colors, fonts, layout details).
+- Don't reverse-engineer, call or claim compatibility with a competitor's app, servers or devices.
+- Generic calendar features and standard layouts (week columns, month grid, color per person, chores, lists) are fine.
+- Before launching as a product: a trademark search on the app's name and a patent "freedom to operate" check with an attorney, especially for AI features such as turning photos or emails into events.
 
 ## Stack
 
