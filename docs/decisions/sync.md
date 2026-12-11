@@ -14,6 +14,9 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **Free mode syncs at home only** (Greg, 2026-12-11). Changes made away from home stay on the phone and sync once it's back on the home Wi-Fi. Syncing from anywhere is what the subscription adds.
 - **Syncing happens only on the family's sync Wi-Fi** (the home network where the sync device is), never on other networks (Greg, 2026-12-11).
 - **When a device syncs** (Greg, 2026-12-11): when it **connects to the sync Wi-Fi**, and when the **app is opened** there.
+- **At home, every change syncs right away** (Greg, 2026-12-11): it's saved on the device at once, sent to the sync device, and shown live on the wall and on any open app. Closed apps get it when they're opened or reconnect.
+- **iPhones sync when the app is opened at home**, plus whenever iOS allows a background refresh (Greg, 2026-12-11). No location permission is used for this.
+- **The paid subscription adds instant notifications anywhere**, on top of syncing from anywhere (Greg, 2026-12-11). Server backups, Google and iCloud fetched by the server, and photo storage on the server were offered and not chosen for now.
 - **One person with one phone** can use the app on their own: the phone is its own sync device, and others can join later (Greg, 2026-12-11).
 - **Switching between free and paid keeps all data, both ways** (Greg, 2026-12-11). Subscribing uploads the family's data to the server; cancelling brings it back to a sync device.
 - **This replaces the earlier plan** (2026-11-28) to sync everything through Firebase. Firebase, or another server, now belongs to the paid subscription.
@@ -94,13 +97,13 @@ These come from how phones and browsers work, not from our design:
 - [x] Wi-Fi sync: is the wall tablet the hub, or should any device sync with any other? The sync device, a wall tablet, is the hub (Greg, 2026-12-02).
 - [x] iPhones until there's a native app: require the paid server, or something else? Neither: iPhones get the native app and the web app is scrapped (Greg, 2026-12-02).
 - [x] Is it acceptable that nothing syncs away from home without the subscription? Yes, that's the free mode (Greg, 2026-12-11).
-- [ ] Paid subscription: what's included beyond syncing anywhere (instant notifications, backups, Google and iCloud sync done by the server)? Price is for later.
+- [x] Paid subscription: what's included? Syncing anywhere plus instant notifications anywhere (Greg, 2026-12-11). Price is for later.
 - [x] Can a family switch between the two, keeping their data? Yes, both ways (Greg, 2026-12-11).
 - [ ] When the same thing is edited on two devices, which kinds of data need a special merge rule?
 - [x] Is the sync device always a wall tablet? No: usually a Stationary device, but a phone can be the sync device, e.g. for a couple with two phones (Greg, 2026-12-02).
 - [x] Does the app work for one person with one phone? Yes (Greg, 2026-12-11).
 - [x] If the sync device breaks or is replaced? The sync device can be changed (Greg, 2026-12-02). How the data moves (from the other devices' copies, or a backup) is still to design.
 - [x] With a phone as the sync device? Devices sync when they connect to the sync Wi-Fi and when the app is opened there (Greg, 2026-12-11).
-- [ ] On iPhone, wake the app on arriving home using location (needs "always" location permission), or only sync when opened plus iOS's occasional background refresh?
-- [ ] Recognize the sync Wi-Fi by finding the sync device on it (no permission needed), or by the Wi-Fi's name (needs location permission)?
-- [ ] While at home, does every change sync right away, with open apps updating live?
+- [x] iPhone on arriving home? Sync when opened plus iOS's background refresh; no location (Greg, 2026-12-11).
+- [ ] Recognize the sync Wi-Fi by finding the sync device on it, or by the Wi-Fi's name? Greg likes finding the sync device, but is concerned about privacy on public networks, or at a friend's house when a phone is the sync device (2026-12-11).
+- [x] While at home, does every change sync right away? Yes, with open apps updating live (Greg, 2026-12-11).
