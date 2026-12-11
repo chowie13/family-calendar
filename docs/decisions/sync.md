@@ -57,7 +57,10 @@ Practical needs for a sync device, whatever the model:
   - **Start with Windows:** the program starts automatically when the computer turns on.
   - **Firewall:** Windows asks once whether to allow the program on the network. Allow it on **private** (home) networks only.
   - **Laptops** leave the house, so a desktop or a laptop that stays home is better.
-- **Signing:** without a code-signing certificate, Windows shows a "Windows protected your PC" warning when installing. That's fine for the family; a product needs a certificate (roughly $100–400 a year).
+- **Signing:** without a code-signing certificate, Windows shows a "Windows protected your PC" warning when installing. It's only a warning: **More info → Run anyway** installs it. Two exceptions:
+  - Windows 11's **Smart App Control**, when it's turned on, blocks unsigned programs with no way to run them except turning it off. It's usually off on PCs that were upgraded rather than set up fresh.
+  - Browsers and antivirus programs may also warn about the download.
+  - That's fine for the family. A product needs signing, either a certificate (roughly $100–400 a year) or Microsoft's own signing service, which costs a few dollars a month where it's available.
 - **Not chosen yet:** what the Windows program is built with. Options include Electron, which could later carry the full app too but is a large download, or a lighter tool. Claude will recommend one when it's time to build it.
 
 ## Limits of Wi-Fi-only to decide on
