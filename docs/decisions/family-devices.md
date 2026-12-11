@@ -33,6 +33,10 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **First setup:** on the **sync device**. Install the app, choose it as the sync device, and create the family and the first parent (name, color, PIN). Everyone else's device then asks to join.
 - **Removing:** a **parent removes** a lost, sold or departing device. It can no longer sync, and its copy of the family's data is **erased the next time it opens the app**. The person's profile stays unless a parent removes the person.
 - **Removing a person archives them.** They're hidden, with their history kept. Their **private items stay hidden** from everyone, and everything comes back if a parent restores them.
+- **Deleting for good:** a parent can permanently delete an archived person, after a clear "this can't be undone" warning. Their profile, history and private items are erased. Shared events and chores stay, without that person (Greg, 2026-12-11).
+- **Changing the sync device:** **any parent** can move the sync role to another device (Greg, 2026-12-11).
+- **Any device can be the sync device**, even a phone when the family has a Stationary device: the family chooses. The app warns that a phone syncs less reliably (Greg, 2026-12-11; the warning is Claude's suggestion from the option Greg picked).
+- **Switching modes:** a parent can switch a device between Mobile and Stationary after it joined, e.g. an old phone retired to the kitchen. Switching to Stationary removes its owner's private items from that device; switching to Mobile asks whose it is (Greg, 2026-12-11).
 
 ## Built
 
@@ -53,6 +57,6 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Parent PIN? Each parent has their own (Greg, 2026-12-02).
 - [x] Deleting a person? They're archived instead, and restorable; private items stay hidden (Greg, 2026-12-02).
 - [x] First setup? On the sync device, which can be changed later (Greg, 2026-12-02).
-- [ ] Can an archived person be deleted for good, and by whom?
-- [ ] Changing the sync device: who can do it (a parent), and can a Mobile phone be the sync device when the family also has a Stationary device?
-- [ ] Can a device switch between Mobile and Stationary later, or is it chosen once when joining?
+- [x] Can an archived person be deleted for good? Yes, by a parent, after a warning (Greg, 2026-12-11).
+- [x] Who changes the sync device? Any parent. A phone can be the sync device even when there's a Stationary device; the family chooses (Greg, 2026-12-11).
+- [x] Can a device switch between Mobile and Stationary? Yes, a parent can switch it (Greg, 2026-12-11).
