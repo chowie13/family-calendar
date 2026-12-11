@@ -11,6 +11,11 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **It's called the sync device** (Greg, 2026-12-02; formerly "base device"). It's usually a Stationary device such as the wall tablet, but **it can be changed**, and **any device can be it**: a phone, even when the family has a Stationary device (the family chooses; Greg, 2026-12-11), and of course for a family with **no Stationary device**, like a couple with two phones. **Any parent** can change it (Greg, 2026-12-11). Device modes are in [family-devices.md](family-devices.md).
 - **A Windows computer can be the sync device** (Greg, 2026-12-02). First comes a **small sync-device program** for Windows; the **full app on computers comes later**. Mac and Linux aren't planned for now.
 - **iPhones get the native app, and the web app is scrapped** (Greg, 2026-12-02). So iPhones can use Wi-Fi sync like Android phones. Greg will pay for the subscription when it's needed.
+- **Free mode syncs at home only** (Greg, 2026-12-11). Changes made away from home stay on the phone and sync once it's back on the home Wi-Fi. Syncing from anywhere is what the subscription adds.
+- **Syncing happens only on the family's sync Wi-Fi** (the home network where the sync device is), never on other networks (Greg, 2026-12-11).
+- **When a device syncs** (Greg, 2026-12-11): when it **connects to the sync Wi-Fi**, and when the **app is opened** there.
+- **One person with one phone** can use the app on their own: the phone is its own sync device, and others can join later (Greg, 2026-12-11).
+- **Switching between free and paid keeps all data, both ways** (Greg, 2026-12-11). Subscribing uploads the family's data to the server; cancelling brings it back to a sync device.
 - **This replaces the earlier plan** (2026-11-28) to sync everything through Firebase. Firebase, or another server, now belongs to the paid subscription.
 
 ## Built
@@ -63,6 +68,14 @@ Practical needs for a sync device, whatever the model:
   - That's fine for the family. A product needs signing, either a certificate (roughly $100–400 a year) or Microsoft's own signing service, which costs a few dollars a month where it's available.
 - **Not chosen yet:** what the Windows program is built with. Options include Electron, which could later carry the full app too but is a large download, or a lighter tool. Claude will recommend one when it's time to build it.
 
+## Syncing on joining the Wi-Fi: what phones allow (Claude's notes, 2026-12-11)
+
+- **Android:** the app can ask Android to run a sync "as soon as there's Wi-Fi". It usually runs within a minute or so of arriving home, but Android may delay it to save battery.
+- **iPhone:** iOS doesn't wake an app when it joins a Wi-Fi network. Options:
+  - sync when the app is opened, plus iOS's occasional "background refresh", whose timing iOS decides;
+  - or wake the app on **arriving home** using location ("always allow" location permission), then sync. More reliable, but some people won't grant location access.
+- **Knowing it's the sync Wi-Fi:** the simplest way is "the sync device can be found on this network". Reading the Wi-Fi's name instead needs location permission on both Android and iPhone.
+
 ## Limits of Wi-Fi-only to decide on
 
 These come from how phones and browsers work, not from our design:
@@ -80,11 +93,14 @@ These come from how phones and browsers work, not from our design:
 
 - [x] Wi-Fi sync: is the wall tablet the hub, or should any device sync with any other? The sync device, a wall tablet, is the hub (Greg, 2026-12-02).
 - [x] iPhones until there's a native app: require the paid server, or something else? Neither: iPhones get the native app and the web app is scrapped (Greg, 2026-12-02).
-- [ ] Is it acceptable that nothing syncs away from home without the subscription (limit 1)?
+- [x] Is it acceptable that nothing syncs away from home without the subscription? Yes, that's the free mode (Greg, 2026-12-11).
 - [ ] Paid subscription: what's included beyond syncing anywhere (instant notifications, backups, Google and iCloud sync done by the server)? Price is for later.
-- [ ] Can a family switch between the two, keeping their data?
+- [x] Can a family switch between the two, keeping their data? Yes, both ways (Greg, 2026-12-11).
 - [ ] When the same thing is edited on two devices, which kinds of data need a special merge rule?
 - [x] Is the sync device always a wall tablet? No: usually a Stationary device, but a phone can be the sync device, e.g. for a couple with two phones (Greg, 2026-12-02).
-- [ ] Does the app work for one person with one phone (no syncing at all)?
+- [x] Does the app work for one person with one phone? Yes (Greg, 2026-12-11).
 - [x] If the sync device breaks or is replaced? The sync device can be changed (Greg, 2026-12-02). How the data moves (from the other devices' copies, or a backup) is still to design.
-- [ ] With a phone as the sync device, is it OK that syncing mostly happens when both phones have the app open at home (see limit 6)?
+- [x] With a phone as the sync device? Devices sync when they connect to the sync Wi-Fi and when the app is opened there (Greg, 2026-12-11).
+- [ ] On iPhone, wake the app on arriving home using location (needs "always" location permission), or only sync when opened plus iOS's occasional background refresh?
+- [ ] Recognize the sync Wi-Fi by finding the sync device on it (no permission needed), or by the Wi-Fi's name (needs location permission)?
+- [ ] While at home, does every change sync right away, with open apps updating live?
