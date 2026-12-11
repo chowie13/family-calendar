@@ -17,6 +17,12 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **At home, every change syncs right away** (Greg, 2026-12-11): it's saved on the device at once, sent to the sync device, and shown live on the wall and on any open app. Closed apps get it when they're opened or reconnect.
 - **iPhones sync when the app is opened at home**, plus whenever iOS allows a background refresh (Greg, 2026-12-11). No location permission is used for this.
 - **The paid subscription adds instant notifications anywhere**, on top of syncing from anywhere (Greg, 2026-12-11). Server backups, Google and iCloud fetched by the server, and photo storage on the server were offered and not chosen for now.
+- **Privacy on any network** (Greg, 2026-12-11): sync data is **encrypted** between the family's approved devices only. Strangers on the same network can't read it, and no device joins without a parent's approval.
+- **How a device knows it's home** (Greg, 2026-12-11):
+  - A **Stationary** sync device never leaves home, so **finding it on the network** means you're home. No extra permission needed.
+  - A **phone acting as the sync device** offers syncing **only on the home Wi-Fi a parent picked**, by its name. That needs location permission on that one phone.
+  - Nothing is announced on public or friends' networks.
+- **When the same thing is changed on two devices while apart** (Greg, 2026-12-11): **keep both**. The item is split into two, so you see both versions, and you can **merge them or keep them separate**.
 - **One person with one phone** can use the app on their own: the phone is its own sync device, and others can join later (Greg, 2026-12-11).
 - **Switching between free and paid keeps all data, both ways** (Greg, 2026-12-11). Subscribing uploads the family's data to the server; cancelling brings it back to a sync device.
 - **This replaces the earlier plan** (2026-11-28) to sync everything through Firebase. Firebase, or another server, now belongs to the paid subscription.
@@ -99,11 +105,15 @@ These come from how phones and browsers work, not from our design:
 - [x] Is it acceptable that nothing syncs away from home without the subscription? Yes, that's the free mode (Greg, 2026-12-11).
 - [x] Paid subscription: what's included? Syncing anywhere plus instant notifications anywhere (Greg, 2026-12-11). Price is for later.
 - [x] Can a family switch between the two, keeping their data? Yes, both ways (Greg, 2026-12-11).
-- [ ] When the same thing is edited on two devices, which kinds of data need a special merge rule?
+- [x] When the same thing is edited on two devices? Keep both, split into two, and let people merge or keep separate (Greg, 2026-12-11).
+- [ ] Does any change by two people to the same item count as a clash, or only when they changed the **same detail**? E.g. one changed the dentist's time and the other added a note: split into two, or combine automatically?
+- [ ] One person edited an item while another deleted it: keep the edited one, or delete it?
+- [ ] Lists (grocery, to-do): adding different items isn't a clash. Is ticking off an item on two phones a clash, or just "ticked"?
+- [ ] Who sees a split item to merge it: everyone, or the two people who made the changes?
 - [x] Is the sync device always a wall tablet? No: usually a Stationary device, but a phone can be the sync device, e.g. for a couple with two phones (Greg, 2026-12-02).
 - [x] Does the app work for one person with one phone? Yes (Greg, 2026-12-11).
 - [x] If the sync device breaks or is replaced? The sync device can be changed (Greg, 2026-12-02). How the data moves (from the other devices' copies, or a backup) is still to design.
 - [x] With a phone as the sync device? Devices sync when they connect to the sync Wi-Fi and when the app is opened there (Greg, 2026-12-11).
 - [x] iPhone on arriving home? Sync when opened plus iOS's background refresh; no location (Greg, 2026-12-11).
-- [ ] Recognize the sync Wi-Fi by finding the sync device on it, or by the Wi-Fi's name? Greg likes finding the sync device, but is concerned about privacy on public networks, or at a friend's house when a phone is the sync device (2026-12-11).
+- [x] Recognize the sync Wi-Fi? Finding a Stationary sync device; a phone sync device uses the Wi-Fi name; all sync data encrypted (Greg, 2026-12-11).
 - [x] While at home, does every change sync right away? Yes, with open apps updating live (Greg, 2026-12-11).
