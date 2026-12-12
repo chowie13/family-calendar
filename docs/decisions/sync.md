@@ -28,7 +28,10 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **Ticking off** a list item or chore on two phones isn't a clash: it's ticked. Adding different items is never a clash.
 - **Deleting** (Greg, 2026-12-12): whoever deletes an item chooses **"Just me"** or **"Everyone"**.
   - **Everyone:** the item is removed for the whole family, and everyone else gets a **notification** that it was deleted.
-  - **Except items less than 10 minutes old:** these are removed quietly with no notification, since they're too new for anyone to miss.
+  - **Except items less than 10 minutes old:** these are removed quietly with no notification, since they're too new for anyone to miss. The 10 minutes count from when the item was **created** (Claude's choice, open to change).
+  - **"Just me" hides the item from my own view only.** Everyone else still has it, and I can see my hidden items and unhide them (Claude's choice, open to change).
+  - **Children** can delete "for everyone" only items they created themselves. For anything else, they get "Just me" (Claude's choice, open to change).
+- **Every action is logged** with its date and time and shown on a History page (Greg, 2026-12-12). See [history.md](history.md).
 - **One person with one phone** can use the app on their own: the phone is its own sync device, and others can join later (Greg, 2026-12-11).
 - **Switching between free and paid keeps all data, both ways** (Greg, 2026-12-11). Subscribing uploads the family's data to the server; cancelling brings it back to a sync device.
 - **This replaces the earlier plan** (2026-11-28) to sync everything through Firebase. Firebase, or another server, now belongs to the paid subscription.
@@ -117,9 +120,9 @@ These come from how phones and browsers work, not from our design:
 - [x] Who merges split items? Parents only (Greg, 2026-12-12).
 - [x] Deleting? Choose "Just me" or "Everyone"; "Everyone" notifies the others unless the item is under 10 minutes old (Greg, 2026-12-12).
 - [ ] One person edited an item while another deleted it "for everyone", both while apart: does the edit bring it back, or does the delete win (with the notification)?
-- [ ] "Just me" on a shared item, e.g. a family event: does it only hide it from my own view, and can I get it back?
-- [ ] Can children delete shared items "for everyone"? Children can't change other people's things.
-- [ ] Is the 10-minute rule counted from when the item was created, or from its last change?
+- [x] "Just me" on a shared item? Hides it from my view only, and I can unhide it (Claude's choice; Greg didn't answer, 2026-12-12).
+- [x] Can children delete "for everyone"? Only items they created (Claude's choice; Greg didn't answer, 2026-12-12).
+- [x] The 10-minute rule? Counted from when the item was created (Claude's choice; Greg didn't answer, 2026-12-12).
 - [x] Is the sync device always a wall tablet? No: usually a Stationary device, but a phone can be the sync device, e.g. for a couple with two phones (Greg, 2026-12-02).
 - [x] Does the app work for one person with one phone? Yes (Greg, 2026-12-11).
 - [x] If the sync device breaks or is replaced? The sync device can be changed (Greg, 2026-12-02). How the data moves (from the other devices' copies, or a backup) is still to design.

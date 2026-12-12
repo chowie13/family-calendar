@@ -16,6 +16,7 @@ A family organizer: a wall tablet plus each family member's own phone or tablet,
 | Goals | Goals | [goals.md](decisions/goals.md) |
 | Family and devices | Family members, accounts, everyone's own device | [family-devices.md](decisions/family-devices.md) |
 | Sync | How devices share data: **Wi-Fi**, or a **paid server subscription** (later) | [sync.md](decisions/sync.md) |
+| History | A log of every action, with date and time, on a History page (Greg, 2026-12-12) | [history.md](decisions/history.md) |
 
 ## Devices
 

@@ -15,6 +15,7 @@ Project context (loaded automatically):
 @docs/decisions/goals.md
 @docs/decisions/family-devices.md
 @docs/decisions/sync.md
+@docs/decisions/history.md
 
 ## Devices
 
@@ -66,6 +67,6 @@ The app may become a product, so it must not copy other companies:
 
 ## Areas
 
-Calendar (appointments, scheduled tasks), chores, recipes, grocery lists, private gift lists, goals, family and devices, and sync. One scope file each in `docs/decisions/`; the list and status are in `docs/overview.md`.
+Calendar (appointments, scheduled tasks), chores, recipes, grocery lists, private gift lists, goals, family and devices, sync, and history. One scope file each in `docs/decisions/`; the list and status are in `docs/overview.md`.
 
 When Greg decides something, update the area's file in the same change and tick off its open question.

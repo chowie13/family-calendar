@@ -19,5 +19,6 @@ There's one file per area. Each has the same sections:
 | [goals.md](goals.md) | Goals |
 | [family-devices.md](family-devices.md) | Family members, accounts, devices |
 | [sync.md](sync.md) | Wi-Fi sync and the paid server subscription |
+| [history.md](history.md) | The log of every action and the History page |
 
 When Greg decides something, update the area's file in the same change, and tick off its open question.
