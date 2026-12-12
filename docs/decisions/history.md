@@ -8,6 +8,11 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **A History page** lets people view the log (Greg, 2026-12-12).
 - **Public and private follow each item** (Greg, 2026-12-12). The history of a family item is visible to the family. The history of a private item, such as a gift list, is visible only to whoever can see that item.
 
+- **Each entry shows** who did it, the **old and new value** (e.g. "Dentist: time 3 PM → 4 PM"), and **which device** it was done on (Greg, 2026-12-12).
+- **Undo from history:** anyone can undo **their own** actions; **parents** can undo anyone's. Children can't undo a parent's change (Greg, 2026-12-12).
+- **How long it's kept:** a parent chooses **3 months, 1 year or forever**. The default is **1 year**. Older entries are removed automatically (Greg, 2026-12-12).
+- **Who sees it:** everyone sees the history of the items they can see, children included. **Stationary devices** (the wall) show the history of family items only (Greg, 2026-12-12).
+
 ## Built
 
 - Nothing yet.
@@ -19,9 +24,8 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ## Open questions
 
-- [ ] What does each entry show: who did it, what changed (old and new value), which device?
-- [ ] Can someone **undo** from the History page (e.g. restore a deleted event)? Who: anyone, or parents only?
-- [ ] How long is history kept: forever, or e.g. one year?
-- [ ] Can children see the History page, and all of it or only their own actions?
-- [ ] Is the History page shown on Stationary devices (the wall), with family items only?
+- [x] What does each entry show? Who, old and new value, and which device (Greg, 2026-12-12).
+- [x] Undo from history? Your own actions; parents can undo anyone's (Greg, 2026-12-12).
+- [x] How long is history kept? A parent chooses 3 months, 1 year or forever; 1 year by default (Greg, 2026-12-12).
+- [x] Who sees it? Everyone, for the items they can see; Stationary devices show family items' history only (Greg, 2026-12-12).
 - [ ] Can history be cleared, and by whom?
