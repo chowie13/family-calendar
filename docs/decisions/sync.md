@@ -28,6 +28,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **Ticking off** a list item or chore on two phones isn't a clash: it's ticked. Adding different items is never a clash.
 - **Deleting** (Greg, 2026-12-12): whoever deletes an item chooses **"Just me"** or **"Everyone"**.
   - **Everyone:** the item is removed for the whole family, and everyone else gets a **notification** that it was deleted.
+  - **If someone edited the item while another person deleted it "for everyone"**, both while apart, **the delete wins**. The person who edited is notified and can restore their version from the History page (Greg, 2026-12-12).
   - **Except items less than 10 minutes old:** these are removed quietly with no notification, since they're too new for anyone to miss. The 10 minutes count from when the item was **created** (Claude's choice, open to change).
   - **"Just me" hides the item from my own view only.** Everyone else still has it, and I can see my hidden items and unhide them (Claude's choice, open to change).
   - **Children** can delete "for everyone" only items they created themselves. For anything else, they get "Just me" (Claude's choice, open to change).
@@ -119,7 +120,7 @@ These come from how phones and browsers work, not from our design:
 - [x] Is ticking off on two phones a clash? No, it's just ticked (Greg, 2026-12-12).
 - [x] Who merges split items? Parents only (Greg, 2026-12-12).
 - [x] Deleting? Choose "Just me" or "Everyone"; "Everyone" notifies the others unless the item is under 10 minutes old (Greg, 2026-12-12).
-- [ ] One person edited an item while another deleted it "for everyone", both while apart: does the edit bring it back, or does the delete win (with the notification)?
+- [x] Edited by one person while another deleted it "for everyone"? The delete wins; the person who edited is notified and can restore their version from the History page (Greg, 2026-12-12).
 - [x] "Just me" on a shared item? Hides it from my view only, and I can unhide it (Claude's choice; Greg didn't answer, 2026-12-12).
 - [x] Can children delete "for everyone"? Only items they created (Claude's choice; Greg didn't answer, 2026-12-12).
 - [x] The 10-minute rule? Counted from when the item was created (Claude's choice; Greg didn't answer, 2026-12-12).
