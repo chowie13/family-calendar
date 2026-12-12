@@ -13,6 +13,8 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **How long it's kept:** a parent chooses **3 months, 1 year or forever**. The default is **1 year**. Older entries are removed automatically (Greg, 2026-12-12).
 - **Who sees it:** everyone sees the history of the items they can see, children included. **Stationary devices** (the wall) show the history of family items only (Greg, 2026-12-12).
 
+- **No manual clearing:** only the automatic cleanup removes entries, so nobody can quietly erase what they did. Permanently deleting an archived person still erases their history (Greg, 2026-12-12).
+
 ## Built
 
 - Nothing yet.
@@ -28,4 +30,4 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Undo from history? Your own actions; parents can undo anyone's (Greg, 2026-12-12).
 - [x] How long is history kept? A parent chooses 3 months, 1 year or forever; 1 year by default (Greg, 2026-12-12).
 - [x] Who sees it? Everyone, for the items they can see; Stationary devices show family items' history only (Greg, 2026-12-12).
-- [ ] Can history be cleared, and by whom?
+- [x] Can history be cleared by hand? No. Only the automatic cleanup removes entries, plus permanently deleting an archived person (Greg, 2026-12-12).
