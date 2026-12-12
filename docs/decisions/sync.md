@@ -39,7 +39,37 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ## Built
 
-- Nothing yet. The app reads all data through one interface (`CalendarStore`), so either sync method can be plugged in without changing the screens.
+The sync foundation is built and tested (2026-12-12), in plain TypeScript in `src/core/`, so the Windows program can reuse it. No screens use it yet except the calendar, which reads the local copy.
+
+- **Local copy on every device:** SQLite on phones and the tablet (through expo-sqlite). Changes are saved at once, queued, and sent at the next sync. Screens load only what they show, e.g. one month of events.
+- **The sync device as hub:** it numbers every change, applies the rules below, keeps the history log, and sends each device only what it may see. A paid server can later run the same code.
+- **The rules from "Decided" above:** different details combine; the same detail changed two ways splits the item, and parents merge or keep both; ticking never clashes; adding never clashes; delete for everyone beats an edit made while apart, with the editor notified and able to restore; quiet deletes under 10 minutes; "Just me" hides; children delete for everyone only what they created.
+- **Encrypted, approved-only syncing:** each device has its own key. Every connection starts with a signed key exchange, and every message is encrypted and checked, so it can't be read, changed or replayed. Only devices a parent approved can sync, and a device only trusts the sync device it joined.
+- **Live updates:** the sync device tells open apps when something changes, so they sync at once.
+- **Moving the sync role:** the new sync device fetches all the data from the old one.
+- **Networking:** a TCP version for Node (the future Windows program) and an in-memory one for tests.
+
+**Not built yet (next steps):**
+
+- **Networking inside the phone and tablet app.** React Native can't open network connections between devices on its own: it needs a native module for local sockets (e.g. `react-native-tcp-socket`) and one for finding the sync device on the Wi-Fi (e.g. `react-native-zeroconf`). Both list Android and iOS support, still to be checked against this Expo version; they need a development build and testing on real devices. The interfaces they plug into are ready (`src/core/net/transport.ts`).
+- **When to sync:** on joining the home Wi-Fi, on opening the app, and in the background (Android WorkManager, iOS background refresh). Needs the native part above.
+- **The device's secret key** is kept in the app's database for now. Moving it to the phone's secure storage (expo-secure-store) is next.
+- **Recovering when the sync device breaks** without handing over (rebuilding from the other devices' copies), and backups.
+- **Notifications on screen:** the notifications are created and delivered to each person's devices, but not shown yet.
+
+### Claude's choices (open to change)
+
+- **People, family settings and PINs are never split** in two: if changed two ways, the change that reaches the sync device last wins. A person is one person.
+- **Splitting:** the other details changed with the clashing one still combine into the original. The copy has everything, with the other version of the clashing detail.
+- **A split private item** is merged by its owner, since parents can't see it.
+- **Unticking while someone else ticked** leaves it ticked.
+- **Two quick edits of one item while offline** reach the sync device as one change, so History shows one combined change.
+- **"Your edit was lost" notifications** follow the 10-minute rule too: none for an item deleted within 10 minutes of being created. The edit is still in History.
+- **The sync device stores private items** so it can serve their owner's other devices, but never shows them. See the open question below.
+- **Times come from the device's clock** when the action was done, including for the 10-minute rule.
+- **Delete markers** (the item's id, no details) are kept, so devices that were away learn of the delete. They're tiny.
+- **Networking for Windows:** plain TCP with a length before each message, rather than WebSockets, so no extra library is needed.
+- **Encryption:** Ed25519 signatures, X25519 key exchange, HKDF-SHA256 and XChaCha20-Poly1305, from the audited `@noble` libraries (pure JavaScript; run on Android, iOS and Windows).
 
 ## How Wi-Fi sync could work (Claude's notes, not decided)
 
@@ -131,3 +161,6 @@ These come from how phones and browsers work, not from our design:
 - [x] iPhone on arriving home? Sync when opened plus iOS's background refresh; no location (Greg, 2026-12-11).
 - [x] Recognize the sync Wi-Fi? Finding a Stationary sync device; a phone sync device uses the Wi-Fi name; all sync data encrypted (Greg, 2026-12-11).
 - [x] While at home, does every change sync right away? Yes, with open apps updating live (Greg, 2026-12-11).
+- [ ] Should parents be notified when an item is split in two, or just see it flagged?
+- [ ] Private items on the sync device: is "stored but never shown" enough? The alternative is encrypting them so only their owner's devices can read them. It's safer, for example when one parent's phone is the sync device and holds the other parent's gift ideas, but it's more work and makes recovery harder.
+- [ ] When someone unticks while another ticks: should it stay ticked (Claude's choice) or split like other clashes?

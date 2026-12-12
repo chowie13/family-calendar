@@ -58,10 +58,12 @@ The app may become a product, so it must not copy other companies:
 
 ## How the code is organized
 
-- Screens read data only through the `CalendarStore` interface (`src/data/store.ts`). Today it's `sampleStore.ts`; the Wi-Fi sync and the paid server will be other implementations, so screens don't change.
+- Screens read data only through the `CalendarStore` interface (`src/data/store.ts`). Today it's `localStore.ts`, reading the device's local copy (seeded with the sample family by `devStore.ts` during development). Wi-Fi sync and the paid server fill that copy, so screens don't change.
+- **`src/core/`** is the sync core: data model, hub (the sync device's rules), replica (every other device), history, rights, storage, encryption and networking. See `src/core/README.md`. Platform parts live in `src/platform/expo/` (app) and `src/platform/node/` (Windows program and tests).
+- Files in `src/core/` import each other with the `.ts` extension and use `import type` for types, so Node runs them directly in tests.
 - Screens at least `TABLET_MIN_WIDTH` (900 dp) wide get the wall-tablet layout, and narrower ones get the phone layout. The same components handle both.
 - **Sync logic must be plain TypeScript** with no React Native or Expo imports, so the Windows sync-device program can reuse it. Platform parts (storage, networking) go behind small interfaces.
-- Date logic lives in `src/lib/dates.ts`, uses no imports, and is tested with Node's built-in test runner (`npm test`).
+- Date logic lives in `src/lib/dates.ts`, uses no imports, and is tested with Node's built-in test runner (`npm test`). The sync core is tested the same way (`tests/`).
 - Before finishing a change, run `npm test` and `npm run typecheck`. `npm run export:web` builds the development preview.
 - Expo's online version check is blocked in cloud sessions. Install packages with `EXPO_OFFLINE=1 npx expo install <package>`.
 

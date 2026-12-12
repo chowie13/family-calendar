@@ -12,7 +12,9 @@ The calendar screen is built, running on **sample data**:
 - **Header:** a live clock, Day/Week/Month, previous/next and Today, and member chips that filter the calendar.
 - **Tablet screen:** stays on while the app is open.
 
-Not built yet: saving and sync, Google/iCloud, adding events, chores, recipes, grocery lists, gift lists, goals, notifications, kiosk mode. The plan for each area is in `docs/`.
+- **Sync foundation** (`src/core/`, no screens yet): the local database, the family/people/devices data, the syncing rules, history, joining and encryption. See `src/core/README.md`.
+
+Not built yet: syncing over the home Wi-Fi from phones (needs a native module), the setup, people, joining and History screens, Google/iCloud, adding events, chores, recipes, grocery lists, gift lists, goals, showing notifications, kiosk mode. The plan for each area is in `docs/`.
 
 ## Run it
 
@@ -27,7 +29,7 @@ npm start            # then scan the QR code with the Expo Go app on an Android 
 Other commands:
 
 ```bash
-npm test             # date logic tests
+npm test             # date logic and sync core tests
 npm run typecheck    # TypeScript check
 npm run export:web   # builds a browser preview into dist/ (for development only)
 ```
@@ -38,7 +40,9 @@ npm run export:web   # builds a browser preview into dist/ (for development only
 App.tsx                 entry: providers, keep-screen-on, picks the data store
 src/screens/            CalendarScreen (view switching, date navigation, filters)
 src/components/         Header, WeekView, MonthView, DayView, EventCard
-src/data/               the CalendarStore interface, sample data, React hooks
+src/data/               the CalendarStore interface, the local store, sample data, React hooks
+src/core/               the sync core: plain TypeScript, no React Native (reused by the Windows program)
+src/platform/           expo/ (phones, tablet) and node/ (Windows program, tests) parts of the core
 src/lib/                date and event helpers (no React, unit-tested)
 tests/                  Node test runner tests
 ```

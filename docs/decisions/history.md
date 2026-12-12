@@ -17,7 +17,20 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ## Built
 
-- Nothing yet.
+The log is built and tested, without the History page yet (2026-12-12).
+
+- **Every action is logged:** adding, changing, ticking, deleting, hiding, splitting, merging, keeping separate, undoing, lost edits, and permanent deletes. Each entry has who, the date and time, the device, and the old and new value.
+- **Visibility follows the item:** private items' history goes only to their owner's devices; Stationary devices get family items' history only. "Just me" hides are logged privately.
+- **Undo:** your own actions; parents can undo anyone's. A lost edit or a delete is restored from its entry.
+- **Retention:** 3 months, 1 year (default) or forever, chosen by a parent. The cleanup runs automatically on every device after syncing. There's no way to clear history by hand.
+- **Permanent delete of a person** erases their history on every device.
+- **PIN changes** are logged without the values.
+
+### Claude's choices (open to change)
+
+- **Undoing a change** puts back only the details that still hold the value it set. If someone changed that detail again since, it's left alone.
+- **Undoing an "add"** deletes the item for everyone, with the usual 10-minute rule.
+- **Retention counts calendar months and years.** Notifications are cleaned up on the same schedule.
 
 ## Notes (Claude's, not decided)
 
@@ -31,3 +44,4 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] How long is history kept? A parent chooses 3 months, 1 year or forever; 1 year by default (Greg, 2026-12-12).
 - [x] Who sees it? Everyone, for the items they can see; Stationary devices show family items' history only (Greg, 2026-12-12).
 - [x] Can history be cleared by hand? No. Only the automatic cleanup removes entries, plus permanently deleting an archived person (Greg, 2026-12-12).
+- [ ] Actions by someone at the wall who didn't enter a PIN: how should the History page show them, e.g. "Someone at the wall tablet"?
