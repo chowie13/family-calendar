@@ -40,7 +40,27 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ## Built
 
-- Family members exist only as sample data: a name and a color each.
+The foundation is built and tested, without screens yet (2026-12-12). The calendar screen still shows the sample family.
+
+- **People:** name, color, photo, birthday, role, archive and restore, and permanent delete after archiving. Colors are unique and only parents change them. A child can change their own photo.
+- **Devices:** Mobile (one owner) or Stationary, and which one is the sync device. Approving a join, removing a device, switching its mode and moving the sync role are all parent-only.
+- **Joining:** a device asks to join, a parent approves it as Mobile (choosing whose it is) or Stationary, and only then can it sync. A removed device gets a notice signed by the sync device and erases its copy.
+- **Switching a phone to Stationary** removes its owner's private items from it at its next sync.
+- **Parent PINs:** stored as salted checks, only on Stationary devices.
+- **Not built:** the screens (first setup, people, join approval), the photo camera and cropping, and joining over the real home Wi-Fi from a phone (see [sync.md](sync.md)).
+
+### Claude's choices (open to change)
+
+- **Children change only things they created**, plus their own private items, following "children can't change other people's things". Each area can loosen this later, e.g. a child ticking off their own chore.
+- **Only the photo** is changeable by a child on their own profile; parents change everything else.
+- **Archived people keep their color**, so nobody else takes it and restoring them never clashes.
+- **An archived person can't make changes**: anything their phone sends is refused until a parent restores them.
+- **The family always keeps one active parent**: the last parent can't be archived or made a child.
+- **One person can have several Mobile devices** (a phone and a tablet).
+- **Someone at a Stationary device without a PIN** has a child's rights, and the log shows the action as done "at" that device.
+- **A six-digit code** shows on the joining device and on the approving screen. If they match, the parent knows the request came from the device in their hand.
+- **A denied device can ask again.** Requests don't expire.
+- **Permanently deleting a person also removes their devices.** The log keeps only "someone was permanently deleted", with no name.
 
 ## Open questions
 
@@ -60,3 +80,8 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Can an archived person be deleted for good? Yes, by a parent, after a warning (Greg, 2026-12-11).
 - [x] Who changes the sync device? Any parent. A phone can be the sync device even when there's a Stationary device; the family chooses (Greg, 2026-12-11).
 - [x] Can a device switch between Mobile and Stationary? Yes, a parent can switch it (Greg, 2026-12-11).
+- [ ] Should the six-digit code show on both screens when approving a join? It's built; Claude recommends keeping it.
+- [ ] Does archiving a person also remove their devices? Today their devices stay but can't make changes.
+- [ ] Can a child change anything on their own profile besides the photo, e.g. their name or birthday?
+- [ ] What can someone do at the wall tablet without entering a PIN? Today: what a child can do.
+- [ ] Should join requests expire, e.g. after a day?

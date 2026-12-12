@@ -1,11 +1,12 @@
 // Made-up family and events, placed around today's date so every view has something to show.
-// Used until Firebase is connected.
+// The app seeds them into the local store during development (devStore.ts); createSampleStore
+// is the old in-memory version, kept for quick previews.
 import { addDays, startOfDay, startOfWeek } from '../lib/dates';
 import { memberPalette } from '../theme';
 import type { CalendarEvent, Member } from '../types';
 import type { CalendarStore } from './store';
 
-const members: Member[] = [
+export const sampleMembers: Member[] = [
   { id: 'mom', name: 'Mom', color: memberPalette[0] },
   { id: 'dad', name: 'Dad', color: memberPalette[1] },
   { id: 'emma', name: 'Emma', color: memberPalette[2] },
@@ -18,7 +19,7 @@ function at(day: Date, hour: number, minute = 0): Date {
   return d;
 }
 
-function buildEvents(today: Date): CalendarEvent[] {
+export function buildSampleEvents(today: Date): CalendarEvent[] {
   const week = startOfWeek(today);
   const events: CalendarEvent[] = [];
   let n = 0;
@@ -51,10 +52,10 @@ function buildEvents(today: Date): CalendarEvent[] {
 }
 
 export function createSampleStore(today = new Date()): CalendarStore {
-  const events = buildEvents(today);
+  const events = buildSampleEvents(today);
   return {
     subscribeMembers(onChange) {
-      onChange(members);
+      onChange(sampleMembers);
       return () => {};
     },
     subscribeEvents(from, to, onChange) {

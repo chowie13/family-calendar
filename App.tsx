@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { createSampleStore } from './src/data/sampleStore';
+import { createDevCalendarStore } from './src/data/devStore';
 import { StoreProvider } from './src/data/StoreContext';
 import { CalendarScreen } from './src/screens/CalendarScreen';
 import { colors, TABLET_MIN_WIDTH } from './src/theme';
@@ -24,8 +24,8 @@ function useKeepScreenOn(enabled: boolean) {
 export default function App() {
   const { width } = useWindowDimensions();
   useKeepScreenOn(width >= TABLET_MIN_WIDTH);
-  // Sample data until Firebase is connected.
-  const store = useMemo(() => createSampleStore(), []);
+  // The local store, seeded with the sample family until first setup has screens.
+  const store = useMemo(() => createDevCalendarStore(), []);
 
   return (
     <SafeAreaProvider>

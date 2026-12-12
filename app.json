@@ -28,6 +28,9 @@
       "themeColor": "#2F6F62",
       "backgroundColor": "#F7F4EF"
     },
-    "backgroundColor": "#F7F4EF"
+    "backgroundColor": "#F7F4EF",
+    "plugins": [
+      "expo-sqlite"
+    ]
   }
 }

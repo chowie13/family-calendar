@@ -25,10 +25,16 @@ A family organizer: a wall tablet plus each family member's own phone or tablet,
 - **Windows computers** (Greg, 2026-12-02): can be the sync device, with a small sync-device program first. The full app on computers comes later.
 - **Phones:** iPhone and Android, each with the **native app** (Greg, 2026-12-02). iPhones need the Apple Developer account ($99/year), bought when it's time to install. **No web app**: it was scrapped (Greg, 2026-12-02).
 
-## What's built (as of 2026-12-02)
+## What's built (as of 2026-12-12)
 
-- **Calendar screen** on sample data: day, week and month views, a tablet layout and a phone layout, a live clock, and filtering by family member.
-- **Nothing else yet.** No saving, no sync, and none of the other areas.
+- **Calendar screen** on sample data: day, week and month views, a tablet layout and a phone layout, a live clock, and filtering by family member. It now reads from the device's own saved copy of the data.
+- **The foundation for every area, tested but without screens yet:**
+  - **Saving on the device**, in a small database on each phone and tablet.
+  - **The data for the family, people and devices**, and a common format the other areas will use.
+  - **Syncing rules** from [sync.md](decisions/sync.md): combining, splitting, ticking, deleting, "Just me", rights for parents and children.
+  - **History** with undo and automatic cleanup.
+  - **Joining and encryption:** devices join with a parent's approval and sync encrypted.
+- **Not built yet:** syncing over the real home Wi-Fi from phones and the tablet (it needs a native add-on and testing on real devices), the screens for setup, people, joining and History, and the other areas.
 
 ## Possibly a product later
 
