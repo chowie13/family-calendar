@@ -22,7 +22,13 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - A **Stationary** sync device never leaves home, so **finding it on the network** means you're home. No extra permission needed.
   - A **phone acting as the sync device** offers syncing **only on the home Wi-Fi a parent picked**, by its name. That needs location permission on that one phone.
   - Nothing is announced on public or friends' networks.
-- **When the same thing is changed on two devices while apart** (Greg, 2026-12-11): **keep both**. The item is split into two, so you see both versions, and you can **merge them or keep them separate**.
+- **When the same thing is changed on two devices while apart** (Greg, 2026-12-11):
+  - **Different details combine automatically.** One person's new time and another's new note both apply.
+  - **The same detail changed two ways splits the item in two**, so both versions show. **Only parents** merge them or keep them separate.
+  - **Ticking off** a list item or chore on two phones isn't a clash: it's ticked. Adding different items is never a clash.
+- **Deleting** (Greg, 2026-12-12): whoever deletes an item chooses **"Just me"** or **"Everyone"**.
+  - **Everyone:** the item is removed for the whole family, and everyone else gets a **notification** that it was deleted.
+  - **Except items less than 10 minutes old:** these are removed quietly with no notification, since they're too new for anyone to miss.
 - **One person with one phone** can use the app on their own: the phone is its own sync device, and others can join later (Greg, 2026-12-11).
 - **Switching between free and paid keeps all data, both ways** (Greg, 2026-12-11). Subscribing uploads the family's data to the server; cancelling brings it back to a sync device.
 - **This replaces the earlier plan** (2026-11-28) to sync everything through Firebase. Firebase, or another server, now belongs to the paid subscription.
@@ -106,10 +112,14 @@ These come from how phones and browsers work, not from our design:
 - [x] Paid subscription: what's included? Syncing anywhere plus instant notifications anywhere (Greg, 2026-12-11). Price is for later.
 - [x] Can a family switch between the two, keeping their data? Yes, both ways (Greg, 2026-12-11).
 - [x] When the same thing is edited on two devices? Keep both, split into two, and let people merge or keep separate (Greg, 2026-12-11).
-- [ ] Does any change by two people to the same item count as a clash, or only when they changed the **same detail**? E.g. one changed the dentist's time and the other added a note: split into two, or combine automatically?
-- [ ] One person edited an item while another deleted it: keep the edited one, or delete it?
-- [ ] Lists (grocery, to-do): adding different items isn't a clash. Is ticking off an item on two phones a clash, or just "ticked"?
-- [ ] Who sees a split item to merge it: everyone, or the two people who made the changes?
+- [x] Does any change to the same item clash? Only the same detail changed two ways; different details combine automatically (Greg, 2026-12-12).
+- [x] Is ticking off on two phones a clash? No, it's just ticked (Greg, 2026-12-12).
+- [x] Who merges split items? Parents only (Greg, 2026-12-12).
+- [x] Deleting? Choose "Just me" or "Everyone"; "Everyone" notifies the others unless the item is under 10 minutes old (Greg, 2026-12-12).
+- [ ] One person edited an item while another deleted it "for everyone", both while apart: does the edit bring it back, or does the delete win (with the notification)?
+- [ ] "Just me" on a shared item, e.g. a family event: does it only hide it from my own view, and can I get it back?
+- [ ] Can children delete shared items "for everyone"? Children can't change other people's things.
+- [ ] Is the 10-minute rule counted from when the item was created, or from its last change?
 - [x] Is the sync device always a wall tablet? No: usually a Stationary device, but a phone can be the sync device, e.g. for a couple with two phones (Greg, 2026-12-02).
 - [x] Does the app work for one person with one phone? Yes (Greg, 2026-12-11).
 - [x] If the sync device breaks or is replaced? The sync device can be changed (Greg, 2026-12-02). How the data moves (from the other devices' copies, or a backup) is still to design.
