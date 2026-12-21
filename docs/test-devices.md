@@ -13,6 +13,7 @@ The real devices the app is tested on: currently the wall tablet and one phone (
 | Android | 10, Lenovo's last update September 2023 (no more security updates) |
 | Role | Stationary, the sync device, kiosk mode |
 | Settings to keep | Battery protection mode on (stops charging at 60%); exempt the app from Battery Manager once installed |
+| Status | **Very slow at everything** (2026-12-21), even after a factory reset: over a minute to open a web browser. Not the app. Being checked (post-reset updates, storage, safe mode, battery); may need replacing |
 
 ## Phone
 

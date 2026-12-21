@@ -22,7 +22,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **Two device modes:**
   - **Mobile:** a person's own phone or tablet. It shows the family's items and that person's private items.
   - **Stationary:** a shared family device that stays at home, like the wall tablet or a kitchen iPad. It shows family items only. A family can have **several**.
-- **A Windows computer** can join the family too, as a Stationary device that's the sync device (Greg, 2026-12-02). For now it runs only a small sync-device program; the full app on computers comes later. See [sync.md](sync.md).
+- **A Windows computer** can join the family too, and can be the sync device (Greg, 2026-12-02). It gets the **full app, acting the same way as on phones and tablets** (Greg, 2026-12-21). See [sync.md](sync.md).
 - **The sync device** (formerly called the "base device") is the device everyone syncs with. It's usually a Stationary device, like the wall tablet. **The sync device can be changed** to another device.
 - **A family doesn't need a Stationary device:** a couple with just two phones can use the app, with one phone as the sync device. See [sync.md](sync.md) for what that means for syncing.
 
@@ -85,3 +85,4 @@ The foundation is built and tested, without screens yet (2026-12-12). The calend
 - [ ] Can a child change anything on their own profile besides the photo, e.g. their name or birthday?
 - [ ] What can someone do at the wall tablet without entering a PIN? Today: what a child can do.
 - [ ] Should join requests expire, e.g. after a day?
+- [ ] Can a Windows computer be a **Mobile** device (one person's own laptop, showing their private items), or only **Stationary** (a shared family computer)?

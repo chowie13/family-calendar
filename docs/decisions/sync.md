@@ -9,7 +9,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   2. **A paid server subscription:** sync through an internet server. This comes **later**.
 - **Wi-Fi sync needs a sync device** (Greg, 2026-12-02): one device that stays at home on the Wi-Fi all the time, so everyone's devices can sync with it. It will usually be a **cheap tablet hung on the wall**, which is also the family's wall screen. For Greg's family it's the Lenovo Tab M10 FHD Plus, as long as it's fast enough (see "Can the Lenovo tablet be the sync device?" below).
 - **It's called the sync device** (Greg, 2026-12-02; formerly "base device"). It's usually a Stationary device such as the wall tablet, but **it can be changed**, and **any device can be it**: a phone, even when the family has a Stationary device (the family chooses; Greg, 2026-12-11), and of course for a family with **no Stationary device**, like a couple with two phones. **Any parent** can change it (Greg, 2026-12-11). Device modes are in [family-devices.md](family-devices.md).
-- **A Windows computer can be the sync device** (Greg, 2026-12-02). First comes a **small sync-device program** for Windows; the **full app on computers comes later**. Mac and Linux aren't planned for now.
+- **A Windows computer can be the sync device** (Greg, 2026-12-02). It gets the **full app, acting the same way as on phones and tablets** (Greg, 2026-12-21; this replaces the earlier plan of a small sync-device program first). Mac and Linux aren't planned for now.
 - **iPhones get the native app, and the web app is scrapped** (Greg, 2026-12-02). So iPhones can use Wi-Fi sync like Android phones. Greg will pay for the subscription when it's needed.
 - **Free mode syncs at home only** (Greg, 2026-12-11). Changes made away from home stay on the phone and sync once it's back on the home Wi-Fi. Syncing from anywhere is what the subscription adds.
 - **Syncing happens only on the family's sync Wi-Fi** (the home network where the sync device is), never on other networks (Greg, 2026-12-11).
@@ -104,7 +104,7 @@ Practical needs for a sync device, whatever the model:
 
 ## A Windows computer as the sync device (Claude's notes, not decided)
 
-- **What the first version is:** a small program that runs in the background, shown as an icon by the clock. It has a simple window for setting up the family, approving devices and showing sync status, but no calendar screens.
+- **What it is:** the full app, the same screens and rules as on phones and tablets (Greg, 2026-12-21). As the sync device, it keeps syncing in the background with an icon by the clock when its window is closed (Claude's suggestion).
 - **Shared code:** the sync logic is written once in plain TypeScript, without phone-only parts, and is used by both the phone app and the Windows program.
 - **What the computer needs:**
   - **No sleeping:** set Windows so the computer never sleeps while plugged in. A sleeping computer can't sync.
@@ -115,7 +115,9 @@ Practical needs for a sync device, whatever the model:
   - Windows 11's **Smart App Control**, when it's turned on, blocks unsigned programs with no way to run them except turning it off. It's usually off on PCs that were upgraded rather than set up fresh.
   - Browsers and antivirus programs may also warn about the download.
   - That's fine for the family. A product needs signing, either a certificate (roughly $100–400 a year) or Microsoft's own signing service, which costs a few dollars a month where it's available.
-- **Not chosen yet:** what the Windows program is built with. Options include Electron, which could later carry the full app too but is a large download, or a lighter tool. Claude will recommend one when it's time to build it.
+- **How to build it (Claude's recommendation, waiting for Greg's go-ahead):** **Electron**, showing the app's existing screens through the Expo web build, with the sync core running in Electron's built-in Node.js (its database, and the home-network connections). The same screens and the same rules, from the same code as the phones.
+  - Downsides: a large download (about 100 MB) and more memory than a native program, which is fine on a PC.
+  - Not recommended: Microsoft's React Native for Windows (Expo's modules, such as the database, don't support it), or Tauri (small, but its back end isn't JavaScript, so the sync core couldn't run in it directly).
 
 ## Syncing on joining the Wi-Fi: what phones allow (Claude's notes, 2026-12-11)
 
