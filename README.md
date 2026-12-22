@@ -44,5 +44,6 @@ src/data/               the CalendarStore interface, the local store, sample dat
 src/core/               the sync core: plain TypeScript, no React Native (reused by the Windows program)
 src/platform/           expo/ (phones, tablet) and node/ (Windows program, tests) parts of the core
 src/lib/                date and event helpers (no React, unit-tested)
+desktop/                the Windows app (Electron around the web build); see desktop/README.md
 tests/                  Node test runner tests
 ```

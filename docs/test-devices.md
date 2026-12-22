@@ -28,6 +28,13 @@ The real devices the app is tested on: currently the wall tablet and one phone (
 
 Serial numbers, IMEI and network addresses are deliberately not recorded here.
 
+## Windows PC
+
+| | |
+| --- | --- |
+| Computer | Greg's Windows PC (model and specs not recorded yet) |
+| Role | Test device for the Windows app; can be the sync device |
+
 ## Install log
 
 | Date | Device | Build | How installed | Notes |

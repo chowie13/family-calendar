@@ -1,0 +1,17 @@
+{
+  "name": "family-calendar-desktop",
+  "productName": "Family Calendar",
+  "version": "1.0.0",
+  "description": "Family Calendar for Windows: the same app as on phones and tablets, in an Electron window.",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "web": "cd .. && npx expo export --platform web --output-dir desktop/web",
+    "start": "electron .",
+    "package:win": "electron-packager . \"Family Calendar\" --platform=win32 --arch=x64 --icon=icon.ico --out=out --overwrite --asar --ignore=\"^/out\" --ignore=\"^/node_modules\" --ignore=\"^/test\""
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  }
+}
