@@ -8,6 +8,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - It includes **appointments** and **scheduled tasks** (Greg, 2026-12-02).
 - **Day, week and month views**, with **a color per family member** (agreed 2026-11-27 as version 1).
 - It should bring in the family's **Google** and **Apple iCloud** calendars (Greg, 2026-11-27). How this works depends on sync: see [sync.md](sync.md).
+- **Google Calendar is optional** (Greg, 2026-12-23): a user can add a Google account, and its events are **pulled one way into the family calendar**. Nothing is sent back to Google.
 
 ## Built
 
@@ -26,6 +27,12 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [ ] How are scheduled tasks different from **chores**? See [chores.md](chores.md).
 - [ ] Who can add or edit events: everyone, or only parents?
 - [ ] Can someone have **private** events that others don't see?
-- [ ] Google and iCloud events: shown read-only, or editable from the app (changes sent back to Google or iCloud)?
+- [x] Google events: read-only or editable? One way only: pulled into the family calendar, never sent back (Greg, 2026-12-23). iCloud: not decided yet.
+- [ ] Who can add a Google account: anyone, or parents only? Can children add one?
+- [ ] Which calendars in the account come in: all of them, or the ones the person picks?
+- [ ] Google events in the family calendar: are they for the person who added the account (their color), or for the whole family? Can someone change who they're for?
+- [ ] Since they're pulled into the family calendar, everyone sees them, including on the wall. Should someone be able to keep a Google calendar private, or leave it out?
+- [ ] Can a Google event be hidden "just for me" or deleted in the app? It would come back at the next pull unless the app remembers it.
+- [ ] Should iCloud work the same way (optional, one way)?
 - [ ] Reminders: when and how is each person notified (see [sync.md](sync.md) for the limits of Wi-Fi-only)?
 - [ ] Week start (Sunday or Monday) and 12- or 24-hour time: a family setting, or per person?
