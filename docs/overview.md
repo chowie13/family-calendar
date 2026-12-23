@@ -22,7 +22,8 @@ A family organizer: a wall tablet plus each family member's own phone or tablet,
 
 - **Everyone has their own device**, and they all sync (Greg, 2026-12-02).
 - **The wall tablet** (the **sync device**): a Lenovo Tab M10 FHD Plus (2nd Gen), model TB-X606F, 2 GB of RAM, running Android 10. It stays on the home Wi-Fi all the time, and everyone's devices sync with it (Greg, 2026-12-02).
-- **Windows computers** (Greg, 2026-12-02): can be the sync device, with a small sync-device program first. The full app on computers comes later.
+- **Windows computers** (Greg, 2026-12-21): get the full app and can be the sync device.
+- **Every platform acts exactly the same, with all the same features:** Windows, Android and iPhone (Greg, 2026-12-22). A Mac version may come later.
 - **Test devices:** the real devices the app is tested on are listed in [test-devices.md](test-devices.md).
 - **Phones:** iPhone and Android, each with the **native app** (Greg, 2026-12-02). iPhones need the Apple Developer account ($99/year), bought when it's time to install. **No web app**: it was scrapped (Greg, 2026-12-02).
 
@@ -35,6 +36,7 @@ A family organizer: a wall tablet plus each family member's own phone or tablet,
   - **Syncing rules** from [sync.md](decisions/sync.md): combining, splitting, ticking, deleting, "Just me", rights for parents and children.
   - **History** with undo and automatic cleanup.
   - **Joining and encryption:** devices join with a parent's approval and sync encrypted.
+- **Windows app** (2026-12-22): the same calendar screen, in a window, from the same code. Test build only; it doesn't save between launches yet.
 - **Not built yet:** syncing over the real home Wi-Fi from phones and the tablet (it needs a native add-on and testing on real devices), the screens for setup, people, joining and History, and the other areas.
 
 ## Possibly a product later
