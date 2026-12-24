@@ -13,6 +13,18 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - Its events are **pulled into the family calendar**. **Nothing is sent back to Google.**
   - **Each device syncs the Google accounts added on it.** The Google sign-in stays on that device.
   - **The sync device keeps track of which accounts are on which device**, to avoid conflicts.
+- **Google Calendar details** (Greg, 2026-12-24):
+  - **The same account can be on several devices**, and each can pull it. The sync device keeps track, so the same event isn't pulled twice at once or shown twice.
+  - **Google's version is what shows.** Google's details are **read-only** in the app.
+  - **App changes are tacked on:** anything an app event can hold (notes, who it's for, reminders…) can be added in the app. It's kept alongside Google's details and stays when Google sends the event again.
+  - **The person picks which calendars** in the account come in, after signing in.
+  - **Events are for the person who added the account**, in their color.
+  - **Each picked calendar is Family or Private.** Private calendars show only on their owner's own devices, never on the wall.
+  - **Deleting:**
+    - **Deleted in Google:** it's deleted in the app too.
+    - **Deleted in the app:** it isn't deleted in Google. Everyone who had it gets the option to hide it.
+    - **Deleted before it ever synced:** it's just gone, and never sent to the sync device.
+- **Apple iCloud works the same way as Google** (Greg, 2026-12-24), signing in with an app-specific password.
 
 ## Built
 
@@ -41,12 +53,14 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Google events: read-only or editable? One way: pulled into the family calendar, never sent back (Greg, 2026-12-23, after considering two-way the same day). iCloud: not decided yet.
 - [x] Who can add a Google account? Anyone (Greg, 2026-12-23).
 - [x] Which device talks to Google? The device the account was added on, and the sync device tracks which accounts are where (Greg, 2026-12-23).
-- [ ] The same Google account added on a second device: refuse it ("already connected on Dad's phone"), or move it to the new device? Claude suggests offering to move it, so only one device ever syncs an account.
-- [ ] Can Google events be changed in the app at all? Claude suggests not: they show as read-only, with a note to change them in Google, since an app-only change would be overwritten at the next pull.
-- [ ] Deleting a Google event in the app: "Just me" hides it (and the app remembers, so it doesn't come back). Should "Everyone" be offered at all, given it would only hide it in the app?
-- [ ] Which calendars in the account come in: all of them, or the ones the person picks?
-- [ ] Google events in the family calendar: are they for the person who added the account (their color), or for the whole family? Can someone change who they're for?
-- [ ] Since they're pulled into the family calendar, everyone sees them, including on the wall. Should someone be able to keep a Google calendar private, or leave it out?
-- [ ] Should iCloud work the same way (optional, one way, each device syncing its own)?
+- [x] The same Google account on a second device? Allowed: both can pull it, and the sync device keeps track so nothing is pulled or shown twice (Greg, 2026-12-24).
+- [x] Can Google events be changed in the app? Google's details are read-only; anything an app event holds can be tacked on (Greg, 2026-12-24).
+- [x] Deleting a Google event? Deleted in Google: gone in the app. Deleted in the app: everyone who had it gets the option to hide it. Never synced: just gone (Greg, 2026-12-24).
+- [x] Which calendars come in? The ones the person picks (Greg, 2026-12-24).
+- [x] Whose are they? The person who added the account, in their color (Greg, 2026-12-24). Others can be added to an event with the tacked-on details.
+- [x] Can a Google calendar be private? Yes: each picked calendar is Family or Private (Greg, 2026-12-24).
+- [x] Does iCloud work the same way? Yes (Greg, 2026-12-24).
+- [ ] Two people add the same Google account (e.g. a shared family account added by Mom and by Dad): whose color do its events get?
+- [ ] "Everyone who had it gets the option to hide it": is that a notification asking each person ("Dad deleted Dentist from the app. Hide it for you too?"), or does each person simply see the event marked as deleted, with a Hide button?
 - [ ] Reminders: when and how is each person notified (see [sync.md](sync.md) for the limits of Wi-Fi-only)?
 - [ ] Week start (Sunday or Monday) and 12- or 24-hour time: a family setting, or per person?
