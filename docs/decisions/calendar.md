@@ -8,6 +8,11 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - It includes **appointments** and **scheduled tasks** (Greg, 2026-12-02).
 - **Day, week and month views**, with **a color per family member** (agreed 2026-11-27 as version 1).
 - It should bring in the family's **Google** and **Apple iCloud** calendars (Greg, 2026-11-27). How this works depends on sync: see [sync.md](sync.md).
+- **Google Calendar is optional and one way** (Greg, 2026-12-23):
+  - **Anyone** can add a Google account to the app.
+  - Its events are **pulled into the family calendar**. **Nothing is sent back to Google.**
+  - **Each device syncs the Google accounts added on it.** The Google sign-in stays on that device.
+  - **The sync device keeps track of which accounts are on which device**, to avoid conflicts.
 
 ## Built
 
@@ -18,6 +23,13 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **Header:** a live clock, previous/next and Today, and filtering by family member.
 - These are Claude's choices, open to change: weeks start on Sunday, a 12-hour clock, and events with no members count as "Family".
 
+## Google Calendar notes (Claude's, not decided)
+
+- **Setup:** the app needs a project in Google Cloud, created with Greg's Google account, so it may read calendars. For the family, it can stay in Google's "testing" mode: up to 100 named Google accounts, no review.
+- **Before selling it:** even reading calendars counts as a "sensitive" permission for Google, so the app needs Google's review (a privacy policy, a demo video, and checks), which takes weeks. One way keeps the permission to read-only, which is simpler to get approved.
+- **What it adds to the app:** Google's sign-in screen, and calls to Google's calendar service. These are small, fine for the 2 GB tablet.
+- **Away from home:** a device can pull from Google anywhere, but the new events reach the rest of the family only at home (free mode).
+
 ## Open questions
 
 - [ ] What's the difference between an **appointment** and a **scheduled task**? For example, is a task a to-do with a due date and a checkbox ("renew car registration by the 15th"), while an appointment has a time and place?
@@ -26,6 +38,15 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [ ] How are scheduled tasks different from **chores**? See [chores.md](chores.md).
 - [ ] Who can add or edit events: everyone, or only parents?
 - [ ] Can someone have **private** events that others don't see?
-- [ ] Google and iCloud events: shown read-only, or editable from the app (changes sent back to Google or iCloud)?
+- [x] Google events: read-only or editable? One way: pulled into the family calendar, never sent back (Greg, 2026-12-23, after considering two-way the same day). iCloud: not decided yet.
+- [x] Who can add a Google account? Anyone (Greg, 2026-12-23).
+- [x] Which device talks to Google? The device the account was added on, and the sync device tracks which accounts are where (Greg, 2026-12-23).
+- [ ] The same Google account added on a second device: refuse it ("already connected on Dad's phone"), or move it to the new device? Claude suggests offering to move it, so only one device ever syncs an account.
+- [ ] Can Google events be changed in the app at all? Claude suggests not: they show as read-only, with a note to change them in Google, since an app-only change would be overwritten at the next pull.
+- [ ] Deleting a Google event in the app: "Just me" hides it (and the app remembers, so it doesn't come back). Should "Everyone" be offered at all, given it would only hide it in the app?
+- [ ] Which calendars in the account come in: all of them, or the ones the person picks?
+- [ ] Google events in the family calendar: are they for the person who added the account (their color), or for the whole family? Can someone change who they're for?
+- [ ] Since they're pulled into the family calendar, everyone sees them, including on the wall. Should someone be able to keep a Google calendar private, or leave it out?
+- [ ] Should iCloud work the same way (optional, one way, each device syncing its own)?
 - [ ] Reminders: when and how is each person notified (see [sync.md](sync.md) for the limits of Wi-Fi-only)?
 - [ ] Week start (Sunday or Monday) and 12- or 24-hour time: a family setting, or per person?

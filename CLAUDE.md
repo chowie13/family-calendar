@@ -53,7 +53,7 @@ The app may become a product, so it must not copy other companies:
 | Apps | React Native with Expo (TypeScript): one codebase for the tablet, Android phones, iPhones and Windows. Windows runs the same screens in **Electron** (`desktop/`; Greg approved, 2026-12-22), which can also make a Mac version later |
 | Data and sync | Two ways (Greg, 2026-12-02): **Wi-Fi sync** between the family's devices, and later a **paid server subscription**. Each device keeps its own copy of the data. Details and open questions in `docs/decisions/sync.md`. (Replaces the earlier all-Firebase plan.) |
 | Notifications | Reminders scheduled on the device; instant alerts anywhere need the paid server. See `docs/decisions/sync.md` |
-| Calendars | Google Calendar and Apple iCloud; iCloud through CalDAV with an app-specific password. Fetched by the tablet with Wi-Fi sync, or by the server with the subscription |
+| Calendars | **Google Calendar: optional, one way (pulled in, never sent back), each device syncs the accounts added on it**, and the sync device tracks which account is on which device (Greg, 2026-12-23). Apple iCloud: through CalDAV with an app-specific password; how it works is still open |
 | Server and hosting | For the paid subscription, later: Firebase or another service, not chosen yet |
 
 ## How the code is organized
