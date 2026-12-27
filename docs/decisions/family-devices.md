@@ -72,6 +72,8 @@ The foundation is built and tested (2026-12-12), and test build 2 (2026-12-27) a
 - **A denied device can ask again.** Requests don't expire.
 - **A parent can set the first PIN for another parent** who doesn't have one yet; after that, only its owner changes it.
 - **A parent PIN on a Stationary device stays unlocked for 5 minutes.**
+- **Each parent's PIN has to be different**, or the app couldn't tell which parent did what.
+- **Android doesn't copy the family's data to Google's phone backup.** That would put it, and the device's sync key, outside the home. So uninstalling the app erases that device's copy.
 - **Permanently deleting a person also removes their devices.** The log keeps only "someone was permanently deleted", with no name.
 
 ## Open questions

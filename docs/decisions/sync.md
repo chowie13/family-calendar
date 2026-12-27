@@ -30,7 +30,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **Everyone:** the item is removed for the whole family, and everyone else gets a **notification** that it was deleted.
   - **If someone edited the item while another person deleted it "for everyone"**, both while apart, **the delete wins**. The person who edited is notified and can restore their version from the History page (Greg, 2026-12-12).
   - **Except items less than 10 minutes old:** these are removed quietly with no notification, since they're too new for anyone to miss. The 10 minutes count from when the item was **created** (Claude's choice, open to change).
-  - **"Just me" hides the item from my own view only.** Everyone else still has it, and I can see my hidden items and unhide them (Claude's choice, open to change).
+  - **"Just me" hides the item from my own view only.** Everyone else still has it, and I can see my hidden items and unhide them, in Settings (Claude's choice, open to change).
   - **Children** can delete "for everyone" only items they created themselves. For anything else, they get "Just me" (Claude's choice, open to change).
 - **Every action is logged** with its date and time and shown on a History page (Greg, 2026-12-12). See [history.md](history.md).
 - **One person with one phone** can use the app on their own: the phone is its own sync device, and others can join later (Greg, 2026-12-11).

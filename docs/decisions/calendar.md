@@ -38,6 +38,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **An overdue task stays on its due date**, marked overdue, until someone ticks it off.
   - **Scheduled tasks are different from chores:** chores are a person's regular routines on their chore chart; scheduled tasks are one-off or occasional household to-dos with due dates, on the calendar.
 - **Who can add and edit events** (Greg, 2026-12-27): **everyone can add events**. Children change only events they created; parents change any.
+- **Children can tick off tasks** that others added (Greg, 2026-12-28).
 - **Private events** (Greg, 2026-12-27): an event can be marked **Private**. It shows only on its owner's own devices, never on the wall or anyone else's.
 - **Reminders** (Greg, 2026-12-27): a pop-up notification on the **own devices of the people the event or task is for**, scheduled on the device itself, so it works away from home. Nothing on the wall.
   - **Each person sets their own reminders**, starting from a default. Whoever adds the event can also set one.
@@ -55,7 +56,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ## Built
 
-- **The calendar screen** (test build 2, 2026-12-27), on the family's real data:
+- **The calendar screen** (since test build 2, 2026-12-27), on the family's real data:
   - **Week view:** seven day columns on wide screens, a list of days on phones.
   - **Month view:** tap a day to open it.
   - **Day view:** a column per family member, plus a "Family" column.
@@ -68,13 +69,15 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ### Claude's choices (open to change)
 
+- **Which tasks a child can tick:** the ones assigned to them or to the whole family, not ones assigned to someone else. They still can't change or delete them.
+- **At a Stationary device without a PIN**, any family task can be ticked, since the app can't tell who it is.
 - Events with no members count as "Family".
 - **A new appointment** starts at the next full hour and lasts an hour. **A new task** is due on the chosen day, with no set time.
 - **Times** are picked in 5-minute steps.
 - **Monthly on a date that some months don't have** (e.g. the 31st): those months are skipped. **"The 5th Tuesday"** means the last Tuesday.
 - **Changing the repeat itself** offers only "this and the following" or "all", not "this one only".
 - **Deleting one repeat, or this and the following ones**, is a change to the item, so it applies to everyone and needs the right to change it. "Just me" is offered for the whole item.
-- **Moving "all of them"** moves every repeat by the same amount as the one being changed.
+- **Moving "all of them"** moves every repeat by the same number of days as the one being changed, and gives them its new time. Repeats that were changed on their own keep their own changes.
 
 ## Google Calendar notes (Claude's, not decided)
 
@@ -112,4 +115,5 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Who sets reminders? Each person, from a default; whoever adds the event can also set one (Greg, 2026-12-27).
 - [x] Changing or deleting a repeating event? The person chooses: this one, this and the following, or all (Greg, 2026-12-27).
 - [x] Repeat patterns? Daily, weekly on chosen days, every N weeks or months, monthly by date or weekday, yearly; ending never, on a date or after a count (Greg, 2026-12-28).
-- [ ] Can a child tick off a task **assigned to them** that someone else added? Today they can only tick off tasks they added themselves (the general rule).
+- [x] Can a child tick off tasks someone else added? Yes (Greg, 2026-12-28).
+- [ ] Can a child tick off a task assigned to **someone else**, e.g. Dad's? Today they can't.

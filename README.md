@@ -4,7 +4,7 @@ A family wall calendar: a Lenovo tablet on the wall plus phones, all kept in syn
 
 ## Status
 
-Test build 2: first setup of the real family, people, and the calendar with appointments, tasks and repeats. Each device keeps its own data; syncing between devices isn't built yet.
+Test build 3: first setup of the real family, people, and the calendar with appointments, tasks and repeats. Each device keeps its own data; syncing between devices isn't built yet.
 
 The calendar screen:
 

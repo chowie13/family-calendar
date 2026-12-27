@@ -29,7 +29,7 @@ A family organizer: a wall tablet plus each family member's own phone or tablet,
 
 ## What's built (as of 2026-12-27)
 
-- **Test build 2** (Android APK and Windows app):
+- **Test build 3** (Android APK and Windows app; it replaces build 2, which had bugs in repeating items):
   - **First setup** of the real family.
   - **People:** add, change, archive, restore and delete for good.
   - **Calendar:** day, week and month views, adding and changing appointments and tasks, repeats, private events, ticking tasks off, and the week start and clock settings.
