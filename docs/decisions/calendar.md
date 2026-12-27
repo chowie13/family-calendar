@@ -19,13 +19,11 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **App changes are tacked on:** anything an app event can hold (notes, who it's for, reminders…) can be added in the app. It's kept alongside Google's details and stays when Google sends the event again.
   - **The person picks which calendars** in the account come in, after signing in.
   - **Events are for the person who added the account**, in their color.
-  - **Primary account and colors** (Greg, 2026-12-27):
-    - The **first account a person adds is their primary account**. It takes that person's color.
-    - **Accounts they add after that default to the same color.**
-    - **An account already added by someone else keeps the first person's color** when a second person adds it.
-    - **The sync device keeps track** of each account's primary person and color.
-    - **Anyone who has the account on their device can change its color**, i.e. whose events they are (Greg, 2026-12-27). This changes the account's color, not anyone's own color, which only parents change.
-    - **"Primary account" just means the first account set up to sync** (Greg, 2026-12-27). It sets the default color and nothing else.
+  - **Colors of Google accounts** (Greg, 2026-12-27):
+    - A Google account takes the **color of the device's primary account** (the person's app account; see [family-devices.md](family-devices.md)). More Google accounts added on that device default to the same color.
+    - **A Google account already added by someone else keeps the first person's color** when a second person adds it.
+    - **The sync device keeps track** of each Google account's person and color.
+    - **Anyone who has the Google account on their device can change its color**, i.e. whose events they are. This changes the Google account's color, not anyone's own color, which only parents change.
   - **Each picked calendar is Family or Private.** Private calendars show only on their owner's own devices, never on the wall.
   - **Deleting:**
     - **Deleted in Google:** it's deleted in the app too.
@@ -34,6 +32,20 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
       - A device that **never got it** just keeps it **hidden**.
     - **Deleted before it ever synced:** it's just gone, and never sent to the sync device.
 - **Apple iCloud works the same way as Google** (Greg, 2026-12-24), signing in with an app-specific password.
+- **Appointments and scheduled tasks** (Greg, 2026-12-27):
+  - An **appointment** happens at a time, e.g. the dentist at 3 PM. It stores a **title, time, place, who it's for, notes, reminders**, and it can **repeat** (e.g. soccer every Tuesday). No travel time.
+  - A **scheduled task** is a **to-do with a due date and a checkbox**, e.g. "renew car registration by the 15th". It can **repeat** (e.g. change the furnace filter every 3 months), be **assigned** to someone, and have **reminders**.
+  - **An overdue task stays on its due date**, marked overdue, until someone ticks it off.
+  - **Scheduled tasks are different from chores:** chores are a person's regular routines on their chore chart; scheduled tasks are one-off or occasional household to-dos with due dates, on the calendar.
+- **Who can add and edit events** (Greg, 2026-12-27): **everyone can add events**. Children change only events they created; parents change any.
+- **Private events** (Greg, 2026-12-27): an event can be marked **Private**. It shows only on its owner's own devices, never on the wall or anyone else's.
+- **Reminders** (Greg, 2026-12-27): a pop-up notification on the **own devices of the people the event or task is for**, scheduled on the device itself, so it works away from home. Nothing on the wall.
+  - **Each person sets their own reminders**, starting from a default. Whoever adds the event can also set one.
+  - The default is **30 minutes before** (Claude's choice, open to change). It's a personal setting.
+- **Repeating events and tasks** (Greg, 2026-12-27): when someone changes or deletes one that repeats, they choose **this one only**, **this and the following ones**, or **all of them**.
+- **Week start and clock** (Greg, 2026-12-27):
+  - The default is **Sunday** and a **12-hour** clock.
+  - They're **personal settings**, so they follow the person's primary account to all their devices. On Stationary devices they're the family account's settings (see [family-devices.md](family-devices.md)).
 
 ## Built
 
@@ -53,12 +65,12 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ## Open questions
 
-- [ ] What's the difference between an **appointment** and a **scheduled task**? For example, is a task a to-do with a due date and a checkbox ("renew car registration by the 15th"), while an appointment has a time and place?
-- [ ] What does an appointment store? Title, time, place and who it's for are shown today. What about notes, reminders, repeating, or travel time?
-- [ ] Scheduled tasks: can they repeat (e.g. "change furnace filter every 3 months")? Can they be assigned to someone? What happens when one is overdue?
-- [ ] How are scheduled tasks different from **chores**? See [chores.md](chores.md).
-- [ ] Who can add or edit events: everyone, or only parents?
-- [ ] Can someone have **private** events that others don't see?
+- [x] Appointment vs. scheduled task? An appointment happens at a time; a task is a to-do with a due date and a checkbox (Greg, 2026-12-27).
+- [x] What does an appointment store? Title, time, place, who it's for, notes, reminders, repeating; no travel time (Greg, 2026-12-27).
+- [x] Scheduled tasks? They can repeat, be assigned and have reminders; an overdue one stays on its date, marked overdue (Greg, 2026-12-27).
+- [x] Scheduled tasks vs. chores? Chores are routines on a chore chart; tasks are one-off or occasional to-dos on the calendar (Greg, 2026-12-27).
+- [x] Who can add or edit events? Everyone adds; children change only their own; parents change any (Greg, 2026-12-27).
+- [x] Private events? Yes, shown only on the owner's own devices (Greg, 2026-12-27).
 - [x] Google events: read-only or editable? One way: pulled into the family calendar, never sent back (Greg, 2026-12-23, after considering two-way the same day). iCloud: not decided yet.
 - [x] Who can add a Google account? Anyone (Greg, 2026-12-23).
 - [x] Which device talks to Google? The device the account was added on, and the sync device tracks which accounts are where (Greg, 2026-12-23).
@@ -71,7 +83,12 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Does iCloud work the same way? Yes (Greg, 2026-12-24).
 - [x] Two people add the same Google account: whose color? The first person who added it; the sync device keeps track (Greg, 2026-12-27).
 - [x] Can an account's color be changed afterwards? Yes, by anyone who has the account on their device (Greg, 2026-12-27).
-- [x] What does "primary account" mean? The first account set up to sync; it sets the default color (Greg, 2026-12-27).
+- [x] What is the "primary account"? The person's own app account, set up on every device at first setup; personal settings follow it (Greg, 2026-12-27). See [family-devices.md](family-devices.md).
 - [x] How do others get the hide option? A device that already has the event shows it marked as deleted, with a Hide button; a device that never got it keeps it hidden (Greg, 2026-12-27).
-- [ ] Reminders: when and how is each person notified (see [sync.md](sync.md) for the limits of Wi-Fi-only)?
-- [ ] Week start (Sunday or Monday) and 12- or 24-hour time: a family setting, or per person?
+- [x] Reminders? A notification on the own devices of the people it's for, scheduled on the device; nothing on the wall (Greg, 2026-12-27).
+- [x] Week start and clock? Sunday and 12-hour by default; personal settings that follow the primary account (Greg, 2026-12-27).
+- [x] Where does a change to week start or clock apply? Everywhere the person's primary account is, since personal settings follow the account, not the device (Greg, 2026-12-27).
+- [x] Devices with no primary account? None: every device gets one at first setup; Stationary devices get a family account (Greg, 2026-12-27).
+- [x] Who sets reminders? Each person, from a default; whoever adds the event can also set one (Greg, 2026-12-27).
+- [x] Changing or deleting a repeating event? The person chooses: this one, this and the following, or all (Greg, 2026-12-27).
+- [ ] Repeating: what patterns? E.g. daily, weekly on chosen days, monthly, yearly, every N weeks or months.

@@ -5,6 +5,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 ## Decided
 
 - The app has **chores** (Greg, 2026-12-02), with **chore charts per person** in version 1 (agreed 2026-11-27).
+- **Chores are a person's regular routines** on their chore chart, which is different from the calendar's scheduled tasks (one-off or occasional household to-dos with due dates). See [calendar.md](calendar.md) (Greg, 2026-12-27).
 
 ## Built
 
