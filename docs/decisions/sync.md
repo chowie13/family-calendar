@@ -139,7 +139,7 @@ These come from how phones and browsers work, not from our design:
 3. **Notifications:**
    - Reminders for things already on your device (an appointment at 3 PM) can be scheduled on the device itself, with no server, on Android and iPhone.
    - "Someone just added something" alerts only arrive when your phone is on home Wi-Fi with the app syncing in the background. Android may limit this to save battery. Instant alerts anywhere need a server.
-4. **Google and iCloud calendars:** Google is decided (Greg, 2026-12-23): **each device pulls from the Google accounts added on it**, one way, and the sync device tracks which account is on which device. See [calendar.md](calendar.md). For iCloud, the earlier idea still stands until decided: the tablet itself would fetch it over the internet and share it with the phones. The iCloud password would then be stored on the tablet. Each Google sign-in stays on its own device.
+4. **Google and iCloud calendars:** Google is decided (Greg, 2026-12-23): **each device pulls from the Google accounts added on it**, one way, and the sync device tracks which account is on which device. See [calendar.md](calendar.md). iCloud works the same way (Greg, 2026-12-24). Each sign-in stays on its own device.
 5. **Backups:** with no server, the data lives only on the family's devices. If the tablet breaks, the other devices still have copies, but an export or backup option is wise.
 6. **A phone as the sync device can't serve others all the time.** Phones, iPhones especially, stop apps running in the background. A phone sync device mostly syncs while its app is open on the home Wi-Fi, so two phones sync reliably when both have the app open at home at the same time. An always-on Stationary device avoids this.
 
