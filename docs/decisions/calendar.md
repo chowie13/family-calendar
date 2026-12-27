@@ -27,7 +27,9 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **Each picked calendar is Family or Private.** Private calendars show only on their owner's own devices, never on the wall.
   - **Deleting:**
     - **Deleted in Google:** it's deleted in the app too.
-    - **Deleted in the app:** it isn't deleted in Google. Everyone who had it gets the option to hide it.
+    - **Deleted in the app:** it isn't deleted in Google. Everyone who had it gets the option to hide it (Greg, 2026-12-27):
+      - A device that **already has the event** shows it **marked as deleted, with a Hide button**.
+      - A device that **never got it** just keeps it **hidden**.
     - **Deleted before it ever synced:** it's just gone, and never sent to the sync device.
 - **Apple iCloud works the same way as Google** (Greg, 2026-12-24), signing in with an app-specific password.
 
@@ -68,6 +70,6 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Two people add the same Google account: whose color? The first person who added it; the sync device keeps track (Greg, 2026-12-27).
 - [ ] "Default" color: can a person change an account's color afterwards, e.g. set a shared account to another person or to Family? Colors belong to people and are unique, so it would mean choosing whose events they are.
 - [ ] Does "primary account" mean anything besides the color, e.g. the one used for new events or for reminders?
-- [ ] "Everyone who had it gets the option to hide it": is that a notification asking each person ("Dad deleted Dentist from the app. Hide it for you too?"), or does each person simply see the event marked as deleted, with a Hide button?
+- [x] How do others get the hide option? A device that already has the event shows it marked as deleted, with a Hide button; a device that never got it keeps it hidden (Greg, 2026-12-27).
 - [ ] Reminders: when and how is each person notified (see [sync.md](sync.md) for the limits of Wi-Fi-only)?
 - [ ] Week start (Sunday or Monday) and 12- or 24-hour time: a family setting, or per person?
