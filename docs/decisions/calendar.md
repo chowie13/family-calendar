@@ -42,6 +42,12 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **Reminders** (Greg, 2026-12-27): a pop-up notification on the **own devices of the people the event or task is for**, scheduled on the device itself, so it works away from home. Nothing on the wall.
   - **Each person sets their own reminders**, starting from a default. Whoever adds the event can also set one.
   - The default is **30 minutes before** (Claude's choice, open to change). It's a personal setting.
+- **Repeat patterns** (Greg, 2026-12-28):
+  - **Daily**, or **weekly on chosen days** (e.g. Tuesday and Thursday).
+  - **Every N weeks or months** (e.g. every 2 weeks, every 3 months).
+  - **Monthly** on the same date (the 15th) or the same weekday (the 2nd Tuesday).
+  - **Yearly.**
+  - A repeat goes on **forever** by default, or **until a chosen date**, or **a set number of times**.
 - **Repeating events and tasks** (Greg, 2026-12-27): when someone changes or deletes one that repeats, they choose **this one only**, **this and the following ones**, or **all of them**.
 - **Week start and clock** (Greg, 2026-12-27):
   - The default is **Sunday** and a **12-hour** clock.
@@ -91,4 +97,4 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Devices with no primary account? None: every device gets one at first setup; Stationary devices get a family account (Greg, 2026-12-27).
 - [x] Who sets reminders? Each person, from a default; whoever adds the event can also set one (Greg, 2026-12-27).
 - [x] Changing or deleting a repeating event? The person chooses: this one, this and the following, or all (Greg, 2026-12-27).
-- [ ] Repeating: what patterns? E.g. daily, weekly on chosen days, monthly, yearly, every N weeks or months.
+- [x] Repeat patterns? Daily, weekly on chosen days, every N weeks or months, monthly by date or weekday, yearly; ending never, on a date or after a count (Greg, 2026-12-28).
