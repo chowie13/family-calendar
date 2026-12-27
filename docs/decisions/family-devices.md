@@ -32,6 +32,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **A device has only one primary account**, but **several devices can share one**, e.g. a person's phone and tablet.
   - **Personal settings follow the primary account, not the device**, e.g. week start, clock and reminder defaults.
   - **The only device settings** are whether it's the **sync device** and whether it's **Mobile or Stationary**.
+  - **The family account's settings** (on Stationary devices) are changed by **parents, with their PIN** (Greg, 2026-12-28).
   - Google and iCloud accounts are separate and optional: they only bring in calendars (see [calendar.md](calendar.md)).
 - **Stationary devices show only family items.** Private items (gift lists, private events) never appear on them, only on their owner's Mobile device.
 - **Each parent has their own PIN**, used for parent settings and approvals on Stationary devices. The app knows which parent did what.
@@ -92,4 +93,4 @@ The foundation is built and tested, without screens yet (2026-12-12). The calend
 - [ ] Should join requests expire, e.g. after a day?
 - [x] Can a Windows computer be Mobile or only Stationary? Either: every device acts exactly the same (Greg, 2026-12-22).
 - [x] Can one person have several devices? Yes: several devices can share one primary account (Greg, 2026-12-27).
-- [ ] The family account on Stationary devices: who changes its settings (week start, clock)? Claude suggests parents, with their PIN, like other family settings.
+- [x] Who changes the family account's settings? Parents, with their PIN (Greg, 2026-12-28).
