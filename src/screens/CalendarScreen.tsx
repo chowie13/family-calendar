@@ -4,6 +4,8 @@ import { DayView } from '../components/DayView';
 import { Header } from '../components/Header';
 import { MonthView } from '../components/MonthView';
 import { WeekView } from '../components/WeekView';
+import { Button } from '../components/ui';
+import { useApp } from '../data/AppContext';
 import { useEvents, useMembers } from '../data/StoreContext';
 import {
   addDays,
@@ -34,13 +36,13 @@ function useNow(): Date {
   return now;
 }
 
-function rangeFor(view: CalendarView, anchor: Date): [Date, Date] {
+function rangeFor(view: CalendarView, anchor: Date, weekStartsOn: number): [Date, Date] {
   if (view === 'day') return [startOfDay(anchor), addDays(startOfDay(anchor), 1)];
-  const days = view === 'week' ? weekDays(anchor) : monthGridDays(anchor);
+  const days = view === 'week' ? weekDays(anchor, weekStartsOn) : monthGridDays(anchor, weekStartsOn);
   return [days[0], addDays(days[days.length - 1], 1)];
 }
 
-function titleFor(view: CalendarView, anchor: Date, wide: boolean): string {
+function titleFor(view: CalendarView, anchor: Date, wide: boolean, weekStartsOn: number): string {
   if (view === 'month') return `${MONTH_NAMES[anchor.getMonth()]} ${anchor.getFullYear()}`;
   if (view === 'day') {
     const weekday = WEEKDAY_NAMES[anchor.getDay()];
@@ -49,7 +51,7 @@ function titleFor(view: CalendarView, anchor: Date, wide: boolean): string {
       ? `${weekday}, ${month} ${anchor.getDate()}`
       : `${weekday.slice(0, 3)}, ${month.slice(0, 3)} ${anchor.getDate()}`;
   }
-  const [first, , , , , , last] = weekDays(anchor);
+  const [first, , , , , , last] = weekDays(anchor, weekStartsOn);
   const firstLabel = `${MONTH_NAMES[first.getMonth()].slice(0, 3)} ${first.getDate()}`;
   const lastLabel =
     first.getMonth() === last.getMonth()
@@ -58,7 +60,9 @@ function titleFor(view: CalendarView, anchor: Date, wide: boolean): string {
   return wide ? `${firstLabel} – ${lastLabel}, ${last.getFullYear()}` : `${firstLabel} – ${lastLabel}`;
 }
 
-export function CalendarScreen() {
+export function CalendarScreen(p: { onPeople: () => void; onSettings: () => void; onPin: () => void }) {
+  const app = useApp();
+  const ws = app.settings.weekStartsOn;
   const { width } = useWindowDimensions();
   const wide = width >= TABLET_MIN_WIDTH;
 
@@ -69,7 +73,7 @@ export function CalendarScreen() {
   const [selected, setSelected] = useState<ReadonlySet<MemberId>>(new Set());
 
   const members = useMembers();
-  const [from, to] = rangeFor(view, anchor);
+  const [from, to] = rangeFor(view, anchor, ws);
   const allEvents = useEvents(from, to);
   const events = useMemo(() => filterByMembers(allEvents, selected), [allEvents, selected]);
 
@@ -88,7 +92,21 @@ export function CalendarScreen() {
     <View style={styles.screen}>
       <Header
         now={now}
-        title={titleFor(view, anchor, wide)}
+        title={titleFor(view, anchor, wide, ws)}
+        clock24={app.settings.clock24}
+        toolbar={
+          <>
+            <Button small kind="primary" label="+ Add" onPress={() => app.openEditor({ day: view === 'day' ? anchor : isSameWeekOrMonth(view, anchor, today, ws) ? today : anchor })} />
+            <Button small label="People" onPress={p.onPeople} />
+            <Button small label="Settings" onPress={p.onSettings} />
+            {app.session.mode === 'stationary' &&
+              (app.unlockedParent ? (
+                <Button small label={`${peopleName(members, app.unlockedParent)} · Lock`} onPress={app.lock} />
+              ) : (
+                <Button small label="Parent PIN" onPress={p.onPin} />
+              ))}
+          </>
+        }
         view={view}
         onViewChange={setView}
         onPrev={() => step(-1)}
@@ -116,6 +134,16 @@ export function CalendarScreen() {
       {view === 'day' && <DayView day={anchor} events={events} members={members} wide={wide} />}
     </View>
   );
+}
+
+/** "Add" from week or month view picks today if it's on screen, else the first day shown. */
+function isSameWeekOrMonth(view: CalendarView, anchor: Date, today: Date, ws: number): boolean {
+  const [from, to] = rangeFor(view, anchor, ws);
+  return today >= from && today < to;
+}
+
+function peopleName(members: { id: string; name: string }[], id: string): string {
+  return members.find((m) => m.id === id)?.name ?? 'Parent';
 }
 
 const styles = StyleSheet.create({

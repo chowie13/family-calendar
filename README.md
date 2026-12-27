@@ -4,7 +4,9 @@ A family wall calendar: a Lenovo tablet on the wall plus phones, all kept in syn
 
 ## Status
 
-The calendar screen is built, running on **sample data**:
+Test build 2: first setup of the real family, people, and the calendar with appointments, tasks and repeats. Each device keeps its own data; syncing between devices isn't built yet.
+
+The calendar screen:
 
 - **Week view:** seven day columns on the tablet, a scrolling list of days on phones.
 - **Month view:** event titles in each day on the tablet, colored dots on phones. Tap a day to open it.
@@ -24,6 +26,11 @@ You need Node.js (v22 or newer).
 npm install
 npm run web          # opens it in your browser
 npm start            # then scan the QR code with the Expo Go app on an Android device
+```
+
+The Windows app is in `desktop/` (see `desktop/README.md`). The Android APK is built with `npx expo prebuild --platform android` and `./gradlew assembleRelease` in `android/`.
+
+```bash
 ```
 
 Other commands:

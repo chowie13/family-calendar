@@ -59,6 +59,10 @@ export function openApp(): Boot {
   const db = openLocalDatabase();
   const identity = loadOrCreateIdentity(db, expoRandom);
   const deviceId = deviceIdFromKey(identity.publicKey);
+  if (db.getRecord(FAMILY_RECORD_ID) && !db.getRecord(deviceId)) {
+    // A family this device isn't part of: the sample data from test build 1. Clear it; keep the device's key.
+    db.clearAll({ keepMeta: true });
+  }
   const ready = db.getRecord(FAMILY_RECORD_ID) && db.getRecord(deviceId);
   return { db, deviceId, session: ready ? makeSession(db, deviceId) : null };
 }

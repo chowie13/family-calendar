@@ -62,3 +62,8 @@ test('formatTime uses 12-hour clock', () => {
   assert.equal(formatTime(new Date(2026, 0, 1, 12, 0)), '12 PM');
   assert.equal(formatTime(new Date(2026, 0, 1, 18, 30)), '6:30 PM');
 });
+
+test('formatTime can use a 24-hour clock', () => {
+  assert.equal(formatTime(new Date(2026, 0, 1, 9, 5), true), '09:05');
+  assert.equal(formatTime(new Date(2026, 0, 1, 18, 30), true), '18:30');
+});

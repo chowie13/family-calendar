@@ -2,7 +2,7 @@
 // phones, from the Expo web build in ./web. The app is served through a private "app://" address,
 // never from the internet. The page gets no access to Node.js or the computer's files, except its
 // own SQLite database through preload.cjs.
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, session } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -97,6 +97,10 @@ app.on('second-instance', () => {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  // No spell-check dictionaries: Chromium would download them from Google. The app contacts nothing outside the home.
+  session.defaultSession.setSpellCheckerEnabled(false);
+  session.defaultSession.setSpellCheckerLanguages([]);
+  session.defaultSession.setSpellCheckerDictionaryDownloadURL('https://localhost.invalid/');
   serveWebBuild();
   openDatabase();
   createWindow();

@@ -13,7 +13,10 @@ export const colors = {
 };
 
 /** One color per family member, chosen to stay readable as white text and as a tint. */
-export const memberPalette = ['#D9534F', '#3B7DD8', '#E0A21B', '#5BA55B', '#9B59B6', '#E67E22', '#16A2A2'];
+export const memberPalette = [
+  '#D9534F', '#3B7DD8', '#E0A21B', '#5BA55B', '#9B59B6', '#E67E22',
+  '#16A2A2', '#D6458F', '#6B7A8F', '#8C5A3C', '#4C54C8', '#7A9A1E',
+];
 
 export const radius = { sm: 6, md: 10, lg: 16 };
 

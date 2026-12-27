@@ -55,12 +55,26 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ## Built
 
-- The calendar screen, on **sample data**:
-  - **Week view:** seven day columns on the tablet, a list of days on phones.
+- **The calendar screen** (test build 2, 2026-12-27), on the family's real data:
+  - **Week view:** seven day columns on wide screens, a list of days on phones.
   - **Month view:** tap a day to open it.
   - **Day view:** a column per family member, plus a "Family" column.
-  - **Header:** a live clock, previous/next and Today, and filtering by family member.
-- These are Claude's choices, open to change: weeks start on Sunday, a 12-hour clock, and events with no members count as "Family".
+  - **Header:** a live clock, previous/next and Today, filtering by family member, **+ Add**, People and Settings.
+- **Appointments and tasks:** add, change and delete, with title, time (or all day), place, who it's for, notes, repeats and private. Tap one to open it.
+- **Tasks** have a checkbox on the calendar. Done ones are crossed out; overdue ones are marked in red on their due date.
+- **Repeats:** every pattern decided above. Changing or deleting one asks "this one only", "this and the following ones" or "all of them".
+- **Week start and clock** are personal settings (Settings).
+- **Not built yet:** reminders (the notifications), Google and iCloud, and merging split items.
+
+### Claude's choices (open to change)
+
+- Events with no members count as "Family".
+- **A new appointment** starts at the next full hour and lasts an hour. **A new task** is due on the chosen day, with no set time.
+- **Times** are picked in 5-minute steps.
+- **Monthly on a date that some months don't have** (e.g. the 31st): those months are skipped. **"The 5th Tuesday"** means the last Tuesday.
+- **Changing the repeat itself** offers only "this and the following" or "all", not "this one only".
+- **Deleting one repeat, or this and the following ones**, is a change to the item, so it applies to everyone and needs the right to change it. "Just me" is offered for the whole item.
+- **Moving "all of them"** moves every repeat by the same amount as the one being changed.
 
 ## Google Calendar notes (Claude's, not decided)
 
@@ -98,3 +112,4 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Who sets reminders? Each person, from a default; whoever adds the event can also set one (Greg, 2026-12-27).
 - [x] Changing or deleting a repeating event? The person chooses: this one, this and the following, or all (Greg, 2026-12-27).
 - [x] Repeat patterns? Daily, weekly on chosen days, every N weeks or months, monthly by date or weekday, yearly; ending never, on a date or after a count (Greg, 2026-12-28).
+- [ ] Can a child tick off a task **assigned to them** that someone else added? Today they can only tick off tasks they added themselves (the general rule).

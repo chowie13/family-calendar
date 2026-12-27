@@ -47,14 +47,18 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 
 ## Built
 
-The foundation is built and tested, without screens yet (2026-12-12). The calendar screen still shows the sample family.
+The foundation is built and tested (2026-12-12), and test build 2 (2026-12-27) adds the first screens:
+
+- **First setup:** family name, your name, color, optional birthday and parent PIN, and whether this device is Mine (Mobile) or Shared (Stationary). This device becomes the sync device.
+- **People screen:** parents add and change people (name, color, birthday, role, a parent's PIN), archive and restore them, and delete an archived person for good after a warning. Taken colors can't be picked.
+- **Parent PIN on Stationary devices:** a parent enters their PIN to act as themselves; it locks again after 5 minutes.
 
 - **People:** name, color, photo, birthday, role, archive and restore, and permanent delete after archiving. Colors are unique and only parents change them. A child can change their own photo.
 - **Devices:** Mobile (one owner) or Stationary, and which one is the sync device. Approving a join, removing a device, switching its mode and moving the sync role are all parent-only.
 - **Joining:** a device asks to join, a parent approves it as Mobile (choosing whose it is) or Stationary, and only then can it sync. A removed device gets a notice signed by the sync device and erases its copy.
 - **Switching a phone to Stationary** removes its owner's private items from it at its next sync.
 - **Parent PINs:** stored as salted checks, only on Stationary devices.
-- **Not built:** the screens (first setup, people, join approval), the photo camera and cropping, and joining over the real home Wi-Fi from a phone (see [sync.md](sync.md)).
+- **Not built:** join approval, photos (camera and cropping), and joining over the real home Wi-Fi from a phone (see [sync.md](sync.md)).
 
 ### Claude's choices (open to change)
 
@@ -66,6 +70,8 @@ The foundation is built and tested, without screens yet (2026-12-12). The calend
 - **Someone at a Stationary device without a PIN** has a child's rights, and the log shows the action as done "at" that device.
 - **A six-digit code** shows on the joining device and on the approving screen. If they match, the parent knows the request came from the device in their hand.
 - **A denied device can ask again.** Requests don't expire.
+- **A parent can set the first PIN for another parent** who doesn't have one yet; after that, only its owner changes it.
+- **A parent PIN on a Stationary device stays unlocked for 5 minutes.**
 - **Permanently deleting a person also removes their devices.** The log keeps only "someone was permanently deleted", with no name.
 
 ## Open questions

@@ -27,17 +27,21 @@ A family organizer: a wall tablet plus each family member's own phone or tablet,
 - **Test devices:** the real devices the app is tested on are listed in [test-devices.md](test-devices.md).
 - **Phones:** iPhone and Android, each with the **native app** (Greg, 2026-12-02). iPhones need the Apple Developer account ($99/year), bought when it's time to install. **No web app**: it was scrapped (Greg, 2026-12-02).
 
-## What's built (as of 2026-12-12)
+## What's built (as of 2026-12-27)
 
-- **Calendar screen** on sample data: day, week and month views, a tablet layout and a phone layout, a live clock, and filtering by family member. It now reads from the device's own saved copy of the data.
+- **Test build 2** (Android APK and Windows app):
+  - **First setup** of the real family.
+  - **People:** add, change, archive, restore and delete for good.
+  - **Calendar:** day, week and month views, adding and changing appointments and tasks, repeats, private events, ticking tasks off, and the week start and clock settings.
+  - **Saving:** data is kept on each device. Each device is on its own: they don't sync with each other yet.
 - **The foundation for every area, tested but without screens yet:**
   - **Saving on the device**, in a small database on each phone and tablet.
   - **The data for the family, people and devices**, and a common format the other areas will use.
   - **Syncing rules** from [sync.md](decisions/sync.md): combining, splitting, ticking, deleting, "Just me", rights for parents and children.
   - **History** with undo and automatic cleanup.
   - **Joining and encryption:** devices join with a parent's approval and sync encrypted.
-- **Windows app** (2026-12-22): the same calendar screen, in a window, from the same code. Test build only; it doesn't save between launches yet.
-- **Not built yet:** syncing over the real home Wi-Fi from phones and the tablet (it needs a native add-on and testing on real devices), the screens for setup, people, joining and History, and the other areas.
+- **Windows app:** the same app in a window, from the same code, saving to a database on the computer.
+- **Not built yet:** syncing between devices over the home Wi-Fi, reminders, Google and iCloud, joining and History screens, photos, and the other areas.
 
 ## Possibly a product later
 
