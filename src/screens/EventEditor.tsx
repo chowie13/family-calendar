@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActionError } from '../core/actions';
-import { canEdit } from '../core/rights';
+import { canEdit, canTick } from '../core/rights';
 import { DateField, TimeField } from '../components/DateTimeFields';
 import { Button, ChoiceDialog, ErrorText, Field, Input, Segmented, Sheet, type Choice } from '../components/ui';
 import { useApp, usePeople } from '../data/AppContext';
@@ -19,6 +19,7 @@ export function friendlyError(e: unknown): string {
   const code = e instanceof Error ? e.message : String(e);
   const map: Record<string, string> = {
     'not-your-item': 'Only parents, or the person who added it, can change this.',
+    'not-your-task': 'This task is for someone else.',
     'just-me-only': 'You can only delete this for yourself.',
     'parents-only': 'Only parents can do that.',
     'stationary-actor-must-be-parent': 'Enter a parent PIN first.',
@@ -28,6 +29,12 @@ export function friendlyError(e: unknown): string {
     'last-parent': 'The family needs at least one parent.',
   };
   return map[code] ?? `That didn't work (${code}).`;
+}
+
+/** A new weekly item follows its date: moving it from Tuesday to Wednesday makes it repeat on Wednesdays. */
+function followDate(rule: RepeatRule | null, from: Date, to: Date): RepeatRule | null {
+  if (!rule?.weekdays || rule.weekdays.includes(to.getDay())) return rule;
+  return { ...rule, weekdays: [...rule.weekdays.filter((d) => d !== from.getDay()), to.getDay()] };
 }
 
 interface Draft {
@@ -66,6 +73,14 @@ function draftFrom(e: CalendarEvent): Draft {
     repeat: e.repeat,
     isPrivate: e.private,
   };
+}
+
+/** Turning "All day" off: all-day items have no time, so start at 9:00 for an hour. */
+function withTime(d: Draft): Partial<Draft> {
+  if (d.end.getTime() > d.start.getTime()) return {};
+  const start = new Date(d.start);
+  if (start.getHours() === 0) start.setHours(9, 0, 0, 0);
+  return { start, end: new Date(start.getTime() + HOUR) };
 }
 
 function toEdit(d: Draft): ItemEdit {
@@ -119,7 +134,9 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
     }
   }, [record, actor, session]);
   const canMakePrivate = session.mode === 'mobile' && !!actor;
+  const mayTick = !!record && existing?.kind === 'task' && canTick(session.hub.registry, actorInfo, record).ok;
   const repeating = !!existing?.occurrence;
+  const withStart = (start: Date): Partial<Draft> => ({ start, ...(repeating ? {} : { repeat: followDate(draft.repeat, draft.start, start) }) });
 
   const run = (fn: () => void) => {
     try {
@@ -134,7 +151,8 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
   const save = (scope: RepeatScope = 'all') => {
     const edit = toEdit(draft);
     if (!edit.title) return setError(draft.kind === 'task' ? 'Give the task a name.' : 'Give the appointment a title.');
-    if (edit.kind === 'appointment' && edit.end < edit.start) return setError('The end is before the start.');
+    const endsBefore = draft.allDay ? startOfDay(draft.end) < startOfDay(draft.start) : draft.end < draft.start;
+    if (edit.kind === 'appointment' && endsBefore) return setError('The end is before the start.');
     if (!existing) return run(() => addItem(session.actions, actor, edit, draft.isPrivate && canMakePrivate));
     run(() => editItem(session.actions, actor, existing, edit, scope));
   };
@@ -159,10 +177,12 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
     if (repeating && editable) setPending({ step: 'deleteScope' });
     else setPending({ step: 'deleteWho', scope: 'all' });
   };
-  const whoChoices: Choice<'everyone' | 'justMe'>[] = deleteChoices.map((w) =>
+  const whoChoices: Choice<'everyone' | 'justMe'>[] = existing?.private
+    ? [{ value: 'everyone', label: 'Delete', kind: 'danger', detail: 'Only you can see this.' }]
+    : deleteChoices.map((w) =>
     w === 'everyone'
       ? { value: 'everyone', label: 'Delete for everyone', kind: 'danger' as const, detail: 'Removed for the whole family. Others are told it was deleted.' }
-      : { value: 'justMe', label: 'Delete just for me', detail: 'Hidden from your view only; everyone else still has it.' },
+      : { value: 'justMe', label: 'Delete just for me', detail: 'Hidden from your view only; everyone else still has it. You can bring it back in Settings.' },
   );
 
   const title = existing ? (editable ? `Edit ${draft.kind === 'task' ? 'task' : 'appointment'}` : draft.title) : 'New';
@@ -175,7 +195,7 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
       footer={
         <>
           {existing && (deleteChoices.length > 0 || editable) ? <Button label="Delete" kind="danger" onPress={startDelete} /> : null}
-          {existing && existing.kind === 'task' && editable ? (
+          {existing && mayTick ? (
             <Button label={existing.done ? 'Mark not done' : 'Mark done'} onPress={() => run(() => setDone(session.actions, actor, existing, !existing.done))} />
           ) : null}
           <Button label={editable ? 'Cancel' : 'Close'} onPress={p.onClose} />
@@ -203,7 +223,7 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
 
         {draft.kind === 'appointment' ? (
           <>
-            <Toggle label="All day" value={draft.allDay} onChange={(allDay) => set({ allDay })} />
+            <Toggle label="All day" value={draft.allDay} onChange={(allDay) => set(allDay ? { allDay } : { allDay, ...withTime(draft) })} />
             <Field label={draft.allDay ? 'From' : 'Starts'}>
               <View style={styles.row}>
                 <View style={styles.grow}>
@@ -213,7 +233,7 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
                     label="Start date"
                     onChange={(start) => {
                       const len = draft.end.getTime() - draft.start.getTime();
-                      set({ start, end: new Date(start.getTime() + Math.max(0, len)) });
+                      set({ ...withStart(start), end: new Date(start.getTime() + Math.max(0, len)) });
                     }}
                   />
                 </View>
@@ -224,7 +244,7 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
                     label="Start time"
                     onChange={(start) => {
                       const len = draft.end.getTime() - draft.start.getTime();
-                      set({ start, end: new Date(start.getTime() + Math.max(0, len)) });
+                      set({ ...withStart(start), end: new Date(start.getTime() + Math.max(0, len)) });
                     }}
                   />
                 )}
@@ -247,9 +267,9 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
             <Field label="Due">
               <View style={styles.row}>
                 <View style={styles.grow}>
-                  <DateField value={draft.start} weekStartsOn={settings.weekStartsOn} label="Due date" onChange={(start) => set({ start, end: start })} />
+                  <DateField value={draft.start} weekStartsOn={settings.weekStartsOn} label="Due date" onChange={(start) => set({ ...withStart(start), end: start })} />
                 </View>
-                {draft.hasTime && <TimeField value={draft.start} clock24={settings.clock24} label="Due time" onChange={(start) => set({ start, end: start })} />}
+                {draft.hasTime && <TimeField value={draft.start} clock24={settings.clock24} label="Due time" onChange={(start) => set({ ...withStart(start), end: start })} />}
               </View>
             </Field>
             <Toggle label="Due at a set time" value={draft.hasTime} onChange={(hasTime) => set({ hasTime })} />

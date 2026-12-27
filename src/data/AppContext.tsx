@@ -38,6 +38,15 @@ export function usePeople(session: Session): Person[] {
   return people;
 }
 
+/** The parent a PIN belongs to, if any. */
+export function parentWithPin(session: Session, pin: string): string | null {
+  for (const rec of session.db.queryRecords({ collection: C.pins })) {
+    const f = rec.fields as unknown as PinFields;
+    if (rec.id === pinRecordId(f.personId) && personRole(session.db, f.personId) === 'parent' && checkPin(f, pin)) return f.personId;
+  }
+  return null;
+}
+
 export function AppProvider(p: { session: Session; openEditor: AppState['openEditor']; children: ReactNode }) {
   const { session } = p;
   const [unlockedParent, setUnlocked] = useState<string | null>(null);
@@ -45,6 +54,8 @@ export function AppProvider(p: { session: Session; openEditor: AppState['openEdi
   const actor = session.mode === 'mobile' ? session.ownerId : unlockedParent;
   const [settings, setSettings] = useState<CalendarSettings>(DEFAULT_SETTINGS);
   useEffect(() => session.store.subscribeSettings(session.ownerId, setSettings), [session]);
+  const people = usePeople(session);
+  const role = people.find((x) => x.id === actor && !x.archived)?.role ?? null;
 
   useEffect(() => {
     if (!unlockedParent) return;
@@ -54,15 +65,11 @@ export function AppProvider(p: { session: Session; openEditor: AppState['openEdi
 
   const unlock = useCallback(
     (pin: string) => {
-      for (const rec of session.db.queryRecords({ collection: C.pins })) {
-        const f = rec.fields as unknown as PinFields;
-        if (rec.id === pinRecordId(f.personId) && personRole(session.db, f.personId) === 'parent' && checkPin(f, pin)) {
-          setUnlocked(f.personId);
-          setUnlockedAt(Date.now());
-          return true;
-        }
-      }
-      return false;
+      const parent = parentWithPin(session, pin);
+      if (!parent) return false;
+      setUnlocked(parent);
+      setUnlockedAt(Date.now());
+      return true;
     },
     [session],
   );
@@ -71,14 +78,14 @@ export function AppProvider(p: { session: Session; openEditor: AppState['openEdi
     () => ({
       session,
       actor,
-      role: personRole(session.db, actor),
+      role,
       settings,
       unlockedParent,
       unlock,
       lock: () => setUnlocked(null),
       openEditor: p.openEditor,
     }),
-    [session, actor, settings, unlockedParent, unlock, p.openEditor],
+    [session, actor, role, settings, unlockedParent, unlock, p.openEditor],
   );
   return <Ctx.Provider value={value}>{p.children}</Ctx.Provider>;
 }

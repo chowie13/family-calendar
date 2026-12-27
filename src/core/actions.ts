@@ -101,7 +101,11 @@ export class Actions {
     const rec = this.record(id);
     const actor = this.actor(personId);
     this.checkDevice(actor);
-    this.check(rights.canEdit(this.engine.registry, actor, rec, Object.keys(changes)));
+    this.check(
+      rights.isTickOnly(changes)
+        ? rights.canTick(this.engine.registry, actor, rec)
+        : rights.canEdit(this.engine.registry, actor, rec, Object.keys(changes)),
+    );
     const withBase: Record<string, FieldChange> = {};
     for (const [f, ch] of Object.entries(changes)) withBase[f] = { ...ch, base: rec.fieldRevs[f] ?? 0 };
     return this.send(personId, { kind: 'update', id, changes: withBase });

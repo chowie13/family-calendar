@@ -1,6 +1,6 @@
 // Personal settings (week start, clock) follow the primary account (Greg, 2026-12-27). On a
 // Stationary device they're the family account's, changed by a parent with their PIN.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { FAMILY_RECORD_ID, type FamilyFields } from '../core/model';
 import { Button, ErrorText, Field, Input, Segmented, Sheet } from '../components/ui';
@@ -14,6 +14,9 @@ export function SettingsScreen(p: { onClose: () => void }) {
   const family = session.db.getRecord(FAMILY_RECORD_ID)?.fields as unknown as FamilyFields | undefined;
   const isFamilyAccount = session.mode === 'stationary';
   const canChange = isFamilyAccount ? role === 'parent' : !!actor;
+
+  const [hidden, setHidden] = useState<{ id: string; title: string }[]>([]);
+  useEffect(() => (session.ownerId ? session.store.subscribeHidden(session.ownerId, setHidden) : undefined), [session]);
 
   const change = (values: Record<string, number | boolean>) => {
     try {
@@ -55,6 +58,17 @@ export function SettingsScreen(p: { onClose: () => void }) {
         </Field>
       </View>
       <ErrorText text={error} />
+      {hidden.length > 0 && (
+        <>
+          <Text style={styles.section}>Deleted just for me</Text>
+          {hidden.map((h) => (
+            <View key={h.id} style={styles.hiddenRow}>
+              <Text style={[styles.info, styles.grow]}>{h.title}</Text>
+              <Button small label="Show again" onPress={() => session.actions.unhide(session.ownerId as string, h.id)} />
+            </View>
+          ))}
+        </>
+      )}
       <Text style={styles.section}>This device</Text>
       <Text style={styles.info}>Family: {family?.name}</Text>
       <Text style={styles.info}>{session.mode === 'mobile' ? 'Mobile (your own device)' : 'Stationary (shared family device)'}</Text>
@@ -104,5 +118,7 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.55 },
   note: { fontSize: 14, color: colors.textMuted, backgroundColor: colors.surfaceMuted, padding: 10, borderRadius: radius.md },
   section: { fontSize: 14, fontWeight: '700', color: colors.textMuted, marginTop: 8 },
+  hiddenRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  grow: { flex: 1 },
   info: { fontSize: 15, color: colors.text },
 });

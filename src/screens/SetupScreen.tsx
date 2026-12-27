@@ -1,7 +1,7 @@
 // First setup (docs/decisions/family-devices.md): on the sync device, create the family and the
 // first parent (name, color, PIN). The device is set up as Mobile (yours) or Stationary (shared).
 import { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, ColorSwatches, ErrorText, Field, Input, Segmented } from '../components/ui';
 import { colors, memberPalette, radius } from '../theme';
 import type { SetupInput } from '../data/session';
@@ -37,6 +37,7 @@ export function SetupScreen(p: { onDone: (input: SetupInput) => void }) {
   };
 
   return (
+    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
     <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
       <View style={styles.card}>
         <Text style={styles.title}>Set up your family</Text>
@@ -82,10 +83,12 @@ export function SetupScreen(p: { onDone: (input: SetupInput) => void }) {
         <Button label="Create family" kind="primary" onPress={submit} />
       </View>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   wrap: { padding: 16, alignItems: 'center' },
   card: { width: '100%', maxWidth: 560, backgroundColor: colors.surface, borderRadius: radius.lg, padding: 20, gap: 16, borderWidth: 1, borderColor: colors.border },
   title: { fontSize: 26, fontWeight: '700', color: colors.text },

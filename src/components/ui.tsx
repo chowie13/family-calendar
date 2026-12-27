@@ -1,7 +1,8 @@
 // Small building blocks shared by the screens. Plain React Native, so they work the same on
 // Android, iPhone and Windows (which runs the web build). No heavy libraries (2 GB wall tablet).
 import { type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius } from '../theme';
 
 export function Button(p: {
@@ -101,11 +102,23 @@ export function Avatar(p: { name: string; color: string; size?: number }) {
   );
 }
 
+/** The dimmed area behind panels: keeps them clear of the status bar, the navigation bar and the keyboard. */
+function Backdrop(p: { children: ReactNode }) {
+  const i = useSafeAreaInsets();
+  return (
+    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+      <View style={[styles.backdrop, { paddingTop: 12 + i.top, paddingBottom: 12 + i.bottom, paddingLeft: 12 + i.left, paddingRight: 12 + i.right }]}>
+        {p.children}
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
 /** A full-height panel over the current screen, with a title bar. */
 export function Sheet(p: { visible: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   return (
-    <Modal visible={p.visible} transparent animationType="none" onRequestClose={p.onClose}>
-      <View style={styles.backdrop}>
+    <Modal visible={p.visible} transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={p.onClose}>
+      <Backdrop>
         <View style={[styles.sheet, p.wide && styles.sheetWide]}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle} numberOfLines={1}>
@@ -118,7 +131,7 @@ export function Sheet(p: { visible: boolean; title: string; onClose: () => void;
           </ScrollView>
           {p.footer ? <View style={styles.sheetFooter}>{p.footer}</View> : null}
         </View>
-      </View>
+      </Backdrop>
     </Modal>
   );
 }
@@ -133,8 +146,8 @@ export interface Choice<T> {
 /** A question with a few answers (used instead of the system alert, which doesn't work on Windows). */
 export function ChoiceDialog<T>(p: { visible: boolean; title: string; message?: string; choices: Choice<T>[]; onChoose: (v: T) => void; onCancel: () => void }) {
   return (
-    <Modal visible={p.visible} transparent animationType="none" onRequestClose={p.onCancel}>
-      <View style={styles.backdrop}>
+    <Modal visible={p.visible} transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={p.onCancel}>
+      <Backdrop>
         <View style={styles.dialog}>
           <Text style={styles.dialogTitle}>{p.title}</Text>
           {p.message ? <Text style={styles.dialogMessage}>{p.message}</Text> : null}
@@ -148,7 +161,7 @@ export function ChoiceDialog<T>(p: { visible: boolean; title: string; message?: 
             <Button label="Cancel" onPress={p.onCancel} />
           </View>
         </View>
-      </View>
+      </Backdrop>
     </Modal>
   );
 }
@@ -200,7 +213,8 @@ const styles = StyleSheet.create({
   swatchOn: { borderWidth: 3, borderColor: colors.text },
   swatchTaken: { opacity: 0.35 },
   swatchMark: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(30, 28, 25, 0.45)', alignItems: 'center', justifyContent: 'center', padding: 12 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(30, 28, 25, 0.45)', alignItems: 'center', justifyContent: 'center' },
+  fill: { flex: 1 },
   sheet: {
     width: '100%',
     maxWidth: 560,

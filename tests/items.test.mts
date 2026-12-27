@@ -9,7 +9,7 @@ import { addItem, deleteItem, editItem, setDone, type ItemEdit } from '../src/da
 import { createLocalCalendarStore } from '../src/data/localStore.ts';
 import { dateKey } from '../src/lib/recurrence.ts';
 import type { CalendarEvent } from '../src/types.ts';
-import { FakeClock, nodeRandom } from './helpers.mts';
+import { FakeClock, makeFamily, nodeRandom } from './helpers.mts';
 
 function home(mode: 'mobile' | 'stationary' = 'mobile') {
   const clock = new FakeClock(new Date(2027, 0, 4, 12).getTime());
@@ -147,4 +147,107 @@ test('personal settings are private to the person; a parent sets the first PIN f
   assert.ok(h.hub.db.getRecord(`pin:${partner}`));
   // Once set, only its owner changes it.
   assert.throws(() => h.actions.setPin('p_greg', partner, { salt: '22', hash: '33', iterations: 1 }), /own-pin-only/);
+});
+
+const days = (l: CalendarEvent[]) => l.map((e) => dateKey(e.start));
+const tuesdays = { ...weekly, weekdays: [2] };
+
+test('one repeat moved to another week or month still shows there, and not on its old day', () => {
+  const h = home();
+  addItem(h.actions, 'p_greg', appt({ repeat: tuesdays }), false);
+  const [, second] = h.read(new Date(2027, 0, 1), new Date(2027, 1, 1));
+  editItem(h.actions, 'p_greg', second, { ...appt({ repeat: tuesdays }), start: new Date(2027, 1, 3, 16, 30).getTime(), end: new Date(2027, 1, 3, 18).getTime() }, 'one');
+  assert.deepEqual(days(h.read(new Date(2027, 0, 1), new Date(2027, 1, 1))), ['2027-01-05', '2027-01-19', '2027-01-26']);
+  assert.deepEqual(days(h.read(new Date(2027, 1, 1), new Date(2027, 1, 8))), ['2027-02-02', '2027-02-03']);
+});
+
+test('one repeat moved past the end of its series is still found, but not once the series ends before it', () => {
+  const h = home();
+  addItem(h.actions, 'p_greg', appt({ repeat: { ...tuesdays, end: { type: 'count', count: 3 } } }), false);
+  const [, second, third] = h.read(new Date(2027, 0, 1), new Date(2027, 1, 1));
+  editItem(h.actions, 'p_greg', third, { ...appt({ repeat: third.repeat }), start: new Date(2027, 2, 3, 9).getTime(), end: new Date(2027, 2, 3, 10).getTime() }, 'one');
+  const march = () => days(h.read(new Date(2027, 2, 1), new Date(2027, 3, 1)));
+  assert.deepEqual(march(), ['2027-03-03']);
+  deleteItem(h.actions, 'p_greg', second, 'following', 'everyone');
+  assert.deepEqual(march(), []);
+});
+
+test('clearing the place on one repeat clears it only there', () => {
+  const h = home();
+  addItem(h.actions, 'p_greg', appt({ repeat: tuesdays }), false);
+  const [first] = h.read(new Date(2027, 0, 1), new Date(2027, 0, 13));
+  editItem(h.actions, 'p_greg', first, appt({ repeat: tuesdays, location: '' }), 'one');
+  assert.deepEqual(h.read(new Date(2027, 0, 1), new Date(2027, 0, 13)).map((e) => e.location), [undefined, 'Park']);
+});
+
+test('moving all of them to another day moves the weekday, deleted ones and ticks too', () => {
+  const h = home();
+  const task = (o: Partial<ItemEdit> = {}) => appt({ kind: 'task', title: 'Bins', start: at(5), end: at(5), allDay: true, repeat: tuesdays, ...o });
+  addItem(h.actions, 'p_greg', task(), false);
+  const jan = () => h.read(new Date(2027, 0, 1), new Date(2027, 1, 1));
+  const [first, second] = jan();
+  setDone(h.actions, 'p_greg', first, true);
+  deleteItem(h.actions, 'p_greg', second, 'one', 'everyone');
+  editItem(h.actions, 'p_greg', jan()[0], task({ start: at(6), end: at(6) }), 'all');
+  assert.deepEqual(jan().map((e) => [dateKey(e.start), e.done]), [['2027-01-06', true], ['2027-01-20', false], ['2027-01-27', false]]);
+});
+
+test('changing one detail for all of them leaves a one-off change alone', () => {
+  const h = home();
+  addItem(h.actions, 'p_greg', appt({ repeat: tuesdays }), false);
+  const jan = () => h.read(new Date(2027, 0, 1), new Date(2027, 0, 20));
+  editItem(h.actions, 'p_greg', jan()[1], { ...appt({ repeat: tuesdays }), title: 'Cup final', start: at(12, 10), end: at(12, 12) }, 'one');
+  editItem(h.actions, 'p_greg', jan()[1], { ...appt({ repeat: tuesdays }), title: 'Cup final', start: at(12, 10), end: at(12, 12), notes: 'Bring water' }, 'all');
+  assert.deepEqual(jan().map((e) => `${e.title} ${e.start.getHours()} ${e.notes}`), ['Soccer 16 Bring water', 'Cup final 10 Bring water', 'Soccer 16 Bring water']);
+});
+
+test('deleting this and the following ones from the first one leaves nothing', () => {
+  const h = home();
+  // Starts on a Monday but repeats on Tuesdays: the first one is the day after the start date.
+  addItem(h.actions, 'p_greg', appt({ start: at(4, 9), end: at(4, 10), repeat: { ...tuesdays, end: { type: 'count', count: 3 } } }), false);
+  const all = () => h.read(new Date(2027, 0, 1), new Date(2027, 5, 1));
+  assert.equal(all().length, 3);
+  deleteItem(h.actions, 'p_greg', all()[0], 'following', 'everyone');
+  assert.equal(all().length, 0);
+});
+
+test('saving without changing anything, or changing one detail, never overwrites someone else\u2019s change', () => {
+  const h = home();
+  const id = addItem(h.actions, 'p_greg', appt(), false);
+  const [opened] = h.read(new Date(2027, 0, 5), new Date(2027, 0, 6));
+  h.actions.update('p_greg', id, { location: 'Arena' }); // arrives while the editor is open
+  editItem(h.actions, 'p_greg', opened, appt({ title: 'Soccer cup' }), 'all');
+  const [now] = h.read(new Date(2027, 0, 5), new Date(2027, 0, 6));
+  assert.equal(now.title, 'Soccer cup');
+  assert.equal(now.location, 'Arena');
+});
+
+test('children tick off tasks given to them or to everyone, but can\u2019t change them (Greg, 2026-12-28)', () => {
+  const f = makeFamily();
+  const emma = f.phones.d_emmaphone;
+  const task = (memberIds: string[], kind: 'task' | 'appointment' = 'task') =>
+    f.wall.create(f.mom, 'events', { kind, title: 'Dishes', start: 1, end: 1, allDay: false, memberIds, done: false });
+  const hers = task([f.emma]);
+  const everyones = task([]);
+  const dads = task([f.dad]);
+  const appointment = task([f.emma], 'appointment');
+  emma.sync();
+  emma.actions.tick(f.emma, hers);
+  emma.actions.tick(f.emma, everyones);
+  emma.actions.tick(f.emma, everyones, 'done@2027-01-05');
+  assert.ok(emma.sync().results.every((r) => r.status === 'ok'));
+  assert.equal(f.hub.db.getRecord(hers)!.fields.done, true);
+  emma.actions.untick(f.emma, hers);
+  emma.sync();
+  assert.equal(f.hub.db.getRecord(hers)!.fields.done, false);
+  assert.throws(() => emma.actions.tick(f.emma, dads), /not-your-task|not-your-item/);
+  assert.throws(() => emma.actions.tick(f.emma, appointment), /not-your-item/);
+  assert.throws(() => emma.actions.update(f.emma, hers, { title: 'No dishes' }), /not-your-item/);
+  // Ticking can't be used to change another detail, even from an app that skips the check.
+  emma.replica.enqueue({ kind: 'update', id: hers, changes: { title: { value: true, base: 0, mode: 'tick' } }, opId: 'x', seq: 900, at: 0, actor: f.emma });
+  assert.equal(emma.sync().results[0].status, 'rejected');
+  // At the wall without a PIN, any family task can be ticked.
+  f.wall.tick(null, dads);
+  assert.equal(f.hub.db.getRecord(dads)!.fields.done, true);
+  assert.throws(() => f.wall.update(null, dads, { title: 'x' }), /not-your-item/);
 });

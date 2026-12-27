@@ -14,7 +14,8 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 // One window only: opening the app again brings the existing window forward.
-if (!app.requestSingleInstanceLock()) app.quit();
+const isFirst = app.requestSingleInstanceLock();
+if (!isFirst) app.quit();
 
 function serveWebBuild() {
   protocol.handle('app', (request) => {
@@ -96,6 +97,7 @@ app.on('second-instance', () => {
 });
 
 app.whenReady().then(() => {
+  if (!isFirst) return;
   Menu.setApplicationMenu(null);
   // No spell-check dictionaries: Chromium would download them from Google. The app contacts nothing outside the home.
   session.defaultSession.setSpellCheckerEnabled(false);

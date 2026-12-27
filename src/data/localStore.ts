@@ -60,6 +60,17 @@ export function createLocalCalendarStore(engine: Engine, now: () => Date = () =>
         onChange(readSettings(rec && !rec.deleted ? rec.fields : undefined));
       });
     },
+    subscribeHidden(personId, onChange) {
+      return watch(() => {
+        const out: { id: string; title: string }[] = [];
+        for (const h of db.queryRecords({ collection: C.hidden })) {
+          if (h.visibility.kind !== 'private' || h.visibility.ownerId !== personId) continue;
+          const item = db.getRecord(String(h.fields.itemId));
+          if (item && !item.deleted && item.collection === C.events) out.push({ id: item.id, title: String(item.fields.title ?? '') });
+        }
+        onChange(out);
+      });
+    },
     getItem(recordId) {
       const r = db.getRecord(recordId);
       if (!r || r.deleted || r.collection !== C.events || !visible(r)) return null;

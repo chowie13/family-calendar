@@ -86,8 +86,11 @@ export function runFirstSetup(boot: Boot, input: SetupInput): Session {
   return makeSession(boot.db, boot.deviceId);
 }
 
+/** An active person's role. Archived people have none: they can't act or unlock a device. */
 export function personRole(db: LocalDatabase, personId: string | null): PersonFields['role'] | null {
   if (!personId) return null;
   const p = db.getRecord(personId);
-  return p && !p.deleted && p.collection === C.people ? (p.fields as unknown as PersonFields).role : null;
+  if (!p || p.deleted || p.collection !== C.people) return null;
+  const f = p.fields as unknown as PersonFields;
+  return f.archivedAt ? null : f.role;
 }

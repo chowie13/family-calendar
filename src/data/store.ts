@@ -24,4 +24,6 @@ export interface CalendarStore {
   /** Personal settings of a person, or the family account's (null) on a Stationary device. */
   subscribeSettings(personId: string | null, onChange: (s: CalendarSettings) => void): () => void;
   getItem(recordId: string): StoredItemInfo | null;
+  /** Items this device's owner deleted "just for me", to bring back. */
+  subscribeHidden(personId: string, onChange: (items: { id: string; title: string }[]) => void): () => void;
 }

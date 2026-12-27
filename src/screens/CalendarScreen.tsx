@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { DayView } from '../components/DayView';
 import { Header } from '../components/Header';
@@ -16,6 +16,7 @@ import {
   WEEKDAY_NAMES,
   weekDays,
 } from '../lib/dates';
+import { isOverdue } from '../lib/calendarItems';
 import { filterByMembers } from '../lib/events';
 import { TABLET_MIN_WIDTH } from '../theme';
 import type { CalendarView, MemberId } from '../types';
@@ -75,7 +76,20 @@ export function CalendarScreen(p: { onPeople: () => void; onSettings: () => void
   const members = useMembers();
   const [from, to] = rangeFor(view, anchor, ws);
   const allEvents = useEvents(from, to);
-  const events = useMemo(() => filterByMembers(allEvents, selected), [allEvents, selected]);
+  // Checked against the clock every minute, so a screen left open shows a task turning overdue.
+  const events = useMemo(
+    () => filterByMembers(allEvents, selected).map((e) => (e.overdue === isOverdue(e, now) ? e : { ...e, overdue: !e.overdue })),
+    [allEvents, selected, now],
+  );
+
+  // At midnight, a screen left on today moves to the new day (the wall is never touched overnight).
+  const lastToday = useRef(today.getTime());
+  useEffect(() => {
+    const before = lastToday.current;
+    if (before === today.getTime()) return;
+    lastToday.current = today.getTime();
+    setAnchor((a) => (startOfDay(a).getTime() === before ? today : a));
+  }, [today.getTime()]);
 
   const step = (dir: 1 | -1) =>
     setAnchor((a) => (view === 'month' ? addMonths(a, dir) : addDays(a, view === 'week' ? 7 * dir : dir)));

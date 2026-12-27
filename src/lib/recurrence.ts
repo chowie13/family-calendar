@@ -137,6 +137,22 @@ export function lastPossibleDay(first: Date, rule: RepeatRule): string | null {
   return dateKey(last);
 }
 
+/** The day of the first occurrence, which can be after the start date (e.g. weekly on Tuesdays, starting on a Monday). */
+export function firstOccurrence(first: Date, rule: RepeatRule): string {
+  for (const s of generate(first, rule)) return dateKey(s);
+  return dateKey(first);
+}
+
+/** The same rule moved by some days: Tuesdays become Wednesdays, and its last day moves along. */
+export function shiftRule(rule: RepeatRule, days: number): RepeatRule {
+  if (days === 0) return rule;
+  return {
+    ...rule,
+    ...(rule.weekdays ? { weekdays: rule.weekdays.map((d) => (((d + days) % 7) + 7) % 7).sort((a, b) => a - b) } : {}),
+    end: rule.end.type === 'until' ? { type: 'until', date: dateKey(addDays(parseDateKey(rule.end.date), days)) } : rule.end,
+  };
+}
+
 /** The occurrences before a given one: how many of a counted rule are used up. */
 export function countBefore(first: Date, rule: RepeatRule, beforeKey: string): number {
   let n = 0;

@@ -361,7 +361,11 @@ export class Hub {
       throw new Rejected('deleted');
     }
     const fieldNames = Object.keys(op.changes);
-    must(rights.canEdit(this.registry, ctx.actor, rec, fieldNames));
+    must(
+      rights.isTickOnly(op.changes)
+        ? rights.canTick(this.registry, ctx.actor, rec)
+        : rights.canEdit(this.registry, ctx.actor, rec, fieldNames),
+    );
 
     const apply: JsonObject = {};
     const clash: JsonObject = {};

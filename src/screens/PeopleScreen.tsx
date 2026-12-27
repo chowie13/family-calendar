@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { makePinVerifier } from '../core/crypto/keys';
 import { pinRecordId } from '../core/hub';
 import { Avatar, Button, ChoiceDialog, ColorSwatches, ErrorText, Field, Input, Segmented, Sheet } from '../components/ui';
-import { useApp, usePeople } from '../data/AppContext';
+import { parentWithPin, useApp, usePeople } from '../data/AppContext';
 import { expoRandom } from '../platform/expo/random';
 import { isValidBirthday, isValidPin } from '../lib/validate';
 import { colors, memberPalette, radius } from '../theme';
@@ -111,6 +111,11 @@ function PersonEditor(p: { person: Person | null; people: Person[]; onClose: () 
     if (!name.trim()) return setError('Enter a name.');
     if (birthday.trim() && !isValidBirthday(birthday.trim())) return setError('Birthday must look like 2016-04-02, or leave it empty.');
     if (pin && !isValidPin(pin)) return setError('The PIN must be 4 to 8 digits.');
+    if (pin && canSetPin) {
+      // Each parent's PIN has to be different, or the app couldn't tell who did what.
+      const other = parentWithPin(session, pin);
+      if (other && other !== p.person?.id) return setError('Pick a different PIN.');
+    }
     try {
       const fields = { name: name.trim(), color, birthday: birthday.trim() || null, role: personRole };
       let id = p.person?.id;

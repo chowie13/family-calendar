@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { canEdit } from '../core/rights';
+import { canTick as mayTick } from '../core/rights';
 import { useApp } from '../data/AppContext';
 import { setDone } from '../data/itemActions';
 import { formatTime, isSameDay } from '../lib/dates';
@@ -19,7 +19,7 @@ interface Props {
 const OVERDUE = '#B5443B';
 
 function timeLabel(event: CalendarEvent, day: Date, clock24: boolean): string {
-  if (event.kind === 'task') return event.allDay ? 'Due today' : `Due ${formatTime(event.start, clock24)}`;
+  if (event.kind === 'task') return event.allDay ? 'To do' : `Due ${formatTime(event.start, clock24)}`;
   if (event.allDay) return 'All day';
   if (!isSameDay(event.start, day)) return `until ${formatTime(event.end, clock24)}`;
   return formatTime(event.start, clock24);
@@ -33,7 +33,7 @@ export function EventCard({ event, members, day, compact }: Props) {
   const isTask = event.kind === 'task';
   const filled = event.allDay && !isTask;
   const record = isTask ? session.db.getRecord(event.recordId) : undefined;
-  const canTick = !!record && canEdit(session.hub.registry, session.actions.actor(actor), record, ['done']).ok;
+  const canTick = !!record && mayTick(session.hub.registry, session.actions.actor(actor), record).ok;
   const toggle = () => {
     try {
       setDone(session.actions, actor, event, !event.done);
