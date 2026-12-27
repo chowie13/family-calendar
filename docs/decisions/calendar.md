@@ -24,6 +24,8 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
     - **Accounts they add after that default to the same color.**
     - **An account already added by someone else keeps the first person's color** when a second person adds it.
     - **The sync device keeps track** of each account's primary person and color.
+    - **Anyone who has the account on their device can change its color**, i.e. whose events they are (Greg, 2026-12-27). This changes the account's color, not anyone's own color, which only parents change.
+    - **"Primary account" just means the first account set up to sync** (Greg, 2026-12-27). It sets the default color and nothing else.
   - **Each picked calendar is Family or Private.** Private calendars show only on their owner's own devices, never on the wall.
   - **Deleting:**
     - **Deleted in Google:** it's deleted in the app too.
@@ -68,8 +70,8 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Can a Google calendar be private? Yes: each picked calendar is Family or Private (Greg, 2026-12-24).
 - [x] Does iCloud work the same way? Yes (Greg, 2026-12-24).
 - [x] Two people add the same Google account: whose color? The first person who added it; the sync device keeps track (Greg, 2026-12-27).
-- [ ] "Default" color: can a person change an account's color afterwards, e.g. set a shared account to another person or to Family? Colors belong to people and are unique, so it would mean choosing whose events they are.
-- [ ] Does "primary account" mean anything besides the color, e.g. the one used for new events or for reminders?
+- [x] Can an account's color be changed afterwards? Yes, by anyone who has the account on their device (Greg, 2026-12-27).
+- [x] What does "primary account" mean? The first account set up to sync; it sets the default color (Greg, 2026-12-27).
 - [x] How do others get the hide option? A device that already has the event shows it marked as deleted, with a Hide button; a device that never got it keeps it hidden (Greg, 2026-12-27).
 - [ ] Reminders: when and how is each person notified (see [sync.md](sync.md) for the limits of Wi-Fi-only)?
 - [ ] Week start (Sunday or Monday) and 12- or 24-hour time: a family setting, or per person?
