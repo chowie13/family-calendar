@@ -85,8 +85,10 @@ export const C = {
   pins: 'pins',
   /** "Just me" deletes: one private record per hidden item. */
   hidden: 'hidden',
-  /** Calendar events (the existing screen's shape; the calendar area's own design is still open). */
+  /** Appointments and scheduled tasks (docs/decisions/calendar.md). */
   events: 'events',
+  /** A person's personal settings (week start, clock), private to them. Follows their primary account. */
+  settings: 'settings',
 } as const;
 
 /** The single family record's id. */

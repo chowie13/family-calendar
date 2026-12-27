@@ -1,12 +1,27 @@
-import type { CalendarEvent, Member } from '../types';
+import type { CalendarEvent, CalendarSettings, Member, Person } from '../types';
+import type { ItemFields } from '../lib/calendarItems';
+
+/** A stored appointment or task, for the editor. */
+export interface StoredItemInfo {
+  id: string;
+  fields: ItemFields & Record<string, unknown>;
+  isPrivate: boolean;
+  createdBy: string | null;
+}
 
 /**
- * Where the app gets its data. Screens only talk to this interface. Today it reads the device's
- * local copy (localStore.ts), kept up to date by Wi-Fi sync, and later by the paid server.
- * Subscriptions call back immediately with the current data, then on every change.
+ * Where screens get their data. Screens only talk to this interface; it reads the device's own
+ * copy of the family's data (localStore.ts), which Wi-Fi sync and later the paid server keep up to date.
+ * Subscriptions call back at once with the current data, then on every change.
  */
 export interface CalendarStore {
+  /** Active people (not archived), for colors and filters. */
   subscribeMembers(onChange: (members: Member[]) => void): () => void;
-  /** Events that overlap [from, to). */
+  /** Everyone, archived included, for the People screen. */
+  subscribePeople(onChange: (people: Person[]) => void): () => void;
+  /** Appointments and tasks touching [from, to), one entry per occurrence. */
   subscribeEvents(from: Date, to: Date, onChange: (events: CalendarEvent[]) => void): () => void;
+  /** Personal settings of a person, or the family account's (null) on a Stationary device. */
+  subscribeSettings(personId: string | null, onChange: (s: CalendarSettings) => void): () => void;
+  getItem(recordId: string): StoredItemInfo | null;
 }

@@ -1,35 +1,29 @@
 // The CalendarStore on top of the device's local copy of the family's data (src/core).
-// Reads only what the screen asks for (one week or month of events), and updates live on changes.
+// Reads only what the screen asks for (one week or month), and updates live on changes.
 import type { ChangeSet } from '../core/hub';
-import { C, type PersonFields, type SyncRecord } from '../core/model.ts';
+import { C, FAMILY_RECORD_ID, type PersonFields, type SyncRecord } from '../core/model.ts';
 import type { Engine } from '../core/replica';
 import { showOnDevice, viewOf } from '../core/visibility.ts';
-import type { CalendarEvent, EventSource, Member } from '../types';
+import { settingsRecordId } from '../core/actions.ts';
+import { expandItem, type ItemFields } from '../lib/calendarItems.ts';
+import { DEFAULT_SETTINGS, type CalendarEvent, type CalendarSettings, type Member, type Person } from '../types.ts';
 import type { CalendarStore } from './store';
 
-const WATCHED = new Set<string>([C.events, C.people, C.hidden, C.devices]);
+const WATCHED = new Set<string>([C.events, C.people, C.hidden, C.devices, C.settings, C.family]);
 
-function toMember(r: SyncRecord): Member {
+function toPerson(r: SyncRecord): Person {
   const f = r.fields as unknown as PersonFields;
-  return { id: r.id, name: f.name, color: f.color };
+  return { id: r.id, name: f.name, color: f.color, role: f.role, birthday: f.birthday ?? null, archived: !!f.archivedAt };
 }
 
-function toEvent(r: SyncRecord): CalendarEvent | null {
-  const f = r.fields;
-  if (typeof f.title !== 'string' || typeof f.start !== 'number' || typeof f.end !== 'number') return null;
+function readSettings(fields: Record<string, unknown> | undefined): CalendarSettings {
   return {
-    id: r.id,
-    title: f.title,
-    start: new Date(f.start),
-    end: new Date(f.end),
-    allDay: f.allDay === true,
-    memberIds: Array.isArray(f.memberIds) ? f.memberIds.filter((m): m is string => typeof m === 'string') : [],
-    location: typeof f.location === 'string' ? f.location : undefined,
-    source: (f.source === 'google' || f.source === 'icloud' ? f.source : 'app') as EventSource,
+    weekStartsOn: fields?.weekStartsOn === 1 ? 1 : DEFAULT_SETTINGS.weekStartsOn,
+    clock24: typeof fields?.clock24 === 'boolean' ? fields.clock24 : DEFAULT_SETTINGS.clock24,
   };
 }
 
-export function createLocalCalendarStore(engine: Engine): CalendarStore {
+export function createLocalCalendarStore(engine: Engine, now: () => Date = () => new Date()): CalendarStore {
   const { db } = engine;
   const visible = (r: SyncRecord) => {
     const view = viewOf(db, engine.deviceId);
@@ -41,28 +35,35 @@ export function createLocalCalendarStore(engine: Engine): CalendarStore {
       if (c.collections.some((x) => WATCHED.has(x))) read();
     });
   };
+  const people = () => db.queryRecords({ collection: C.people }).filter(visible).map(toPerson);
 
   return {
     subscribeMembers(onChange) {
-      return watch(() =>
-        onChange(
-          db
-            .queryRecords({ collection: C.people })
-            .filter((r) => !(r.fields as unknown as PersonFields).archivedAt && visible(r))
-            .map(toMember),
-        ),
-      );
+      return watch(() => onChange(people().filter((p) => !p.archived).map(({ id, name, color }): Member => ({ id, name, color }))));
+    },
+    subscribePeople(onChange) {
+      return watch(() => onChange(people()));
     },
     subscribeEvents(from, to, onChange) {
-      return watch(() =>
-        onChange(
-          db
-            .queryRecords({ collection: C.events, overlaps: { from: from.getTime(), to: to.getTime() } })
-            .filter(visible)
-            .map(toEvent)
-            .filter((e): e is CalendarEvent => e !== null),
-        ),
-      );
+      return watch(() => {
+        const out: CalendarEvent[] = [];
+        for (const r of db.queryRecords({ collection: C.events, overlaps: { from: from.getTime(), to: to.getTime() } })) {
+          if (!visible(r)) continue;
+          out.push(...expandItem({ id: r.id, fields: r.fields, isPrivate: r.visibility.kind === 'private', split: !!r.conflict }, from, to, now()));
+        }
+        onChange(out);
+      });
+    },
+    subscribeSettings(personId, onChange) {
+      return watch(() => {
+        const rec = db.getRecord(personId ? settingsRecordId(personId) : FAMILY_RECORD_ID);
+        onChange(readSettings(rec && !rec.deleted ? rec.fields : undefined));
+      });
+    },
+    getItem(recordId) {
+      const r = db.getRecord(recordId);
+      if (!r || r.deleted || r.collection !== C.events || !visible(r)) return null;
+      return { id: r.id, fields: r.fields as unknown as ItemFields & Record<string, unknown>, isPrivate: r.visibility.kind === 'private', createdBy: r.createdBy };
     },
   };
 }

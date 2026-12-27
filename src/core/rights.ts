@@ -52,6 +52,7 @@ export function canCreate(
   if (rulesFor(registry, collection).system) return no('system-collection');
   if (collection === C.family) return no('family-exists');
   if (visibility.kind === 'system' && collection !== C.pins) return no('system-visibility');
+  if (collection === C.settings && visibility.kind !== 'private') return no('settings-are-private');
   if (visibility.kind === 'private' && visibility.ownerId !== actor.personId) return no('private-for-someone-else');
   if (collection === C.people) return isParent(actor) ? OK : no('parents-only');
   if (collection === C.pins) return isParent(actor) ? OK : no('parents-only');

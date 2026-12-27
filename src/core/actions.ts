@@ -10,6 +10,7 @@ import type {
   OpBody,
   OpResult,
   PersonFields,
+  PinFields,
   PersonId,
   RecordId,
   SyncRecord,
@@ -17,12 +18,17 @@ import type {
 } from './model.ts';
 import { C, FAMILY, FAMILY_RECORD_ID } from './model.ts';
 import { newId } from './platform.ts';
+import { pinRecordId } from './hub.ts';
 import type { Engine } from './replica.ts';
 import * as rights from './rights.ts';
 import type { Actor, Check } from './rights.ts';
 import { viewOf } from './visibility.ts';
 
 export class ActionError extends Error {}
+
+export function settingsRecordId(personId: PersonId): RecordId {
+  return `settings:${personId}`;
+}
 
 const SEQ_KEY = 'local.opseq';
 
@@ -70,11 +76,10 @@ export class Actions {
 
   // ---------- Items (any collection) ----------
 
-  create(personId: PersonId | null, collection: string, fields: JsonObject, visibility: Visibility = FAMILY): RecordId {
+  create(personId: PersonId | null, collection: string, fields: JsonObject, visibility: Visibility = FAMILY, id: RecordId = newId(this.engine.random, 'r_')): RecordId {
     const actor = this.actor(personId);
     this.checkDevice(actor);
     this.check(rights.canCreate(this.engine.registry, actor, collection, visibility));
-    const id = newId(this.engine.random, 'r_');
     this.send(personId, { kind: 'create', id, collection, fields, visibility });
     return id;
   }
@@ -168,6 +173,24 @@ export class Actions {
   purgePerson(parentId: PersonId, personId: PersonId) {
     this.check(rights.parentsOnly(this.actor(parentId)));
     return this.send(parentId, { kind: 'purgePerson', personId });
+  }
+
+  /** Sets a parent's PIN check (see crypto/keys.ts makePinVerifier). A parent sets their own, or the first one for another parent. */
+  setPin(parentId: PersonId, forPersonId: PersonId, verifier: Omit<PinFields, 'personId'>) {
+    const id = pinRecordId(forPersonId);
+    const existing = this.db.getRecord(id);
+    if (existing && !existing.deleted) return this.update(parentId, id, verifier as unknown as JsonObject);
+    this.create(parentId, C.pins, { ...verifier, personId: forPersonId } as unknown as JsonObject, { kind: 'system', audience: 'stationary' }, id);
+    return null;
+  }
+
+  /** Saves a person's own settings (week start, clock), private to them. */
+  setPersonalSettings(personId: PersonId, values: JsonObject) {
+    const id = settingsRecordId(personId);
+    const existing = this.db.getRecord(id);
+    if (existing && !existing.deleted) return this.update(personId, id, values);
+    this.create(personId, C.settings, values, { kind: 'private', ownerId: personId }, id);
+    return null;
   }
 
   setHistoryRetention(parentId: PersonId, retention: HistoryRetention) {
