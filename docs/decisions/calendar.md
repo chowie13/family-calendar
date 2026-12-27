@@ -19,6 +19,11 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **App changes are tacked on:** anything an app event can hold (notes, who it's for, reminders…) can be added in the app. It's kept alongside Google's details and stays when Google sends the event again.
   - **The person picks which calendars** in the account come in, after signing in.
   - **Events are for the person who added the account**, in their color.
+  - **Primary account and colors** (Greg, 2026-12-27):
+    - The **first account a person adds is their primary account**. It takes that person's color.
+    - **Accounts they add after that default to the same color.**
+    - **An account already added by someone else keeps the first person's color** when a second person adds it.
+    - **The sync device keeps track** of each account's primary person and color.
   - **Each picked calendar is Family or Private.** Private calendars show only on their owner's own devices, never on the wall.
   - **Deleting:**
     - **Deleted in Google:** it's deleted in the app too.
@@ -60,7 +65,9 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Whose are they? The person who added the account, in their color (Greg, 2026-12-24). Others can be added to an event with the tacked-on details.
 - [x] Can a Google calendar be private? Yes: each picked calendar is Family or Private (Greg, 2026-12-24).
 - [x] Does iCloud work the same way? Yes (Greg, 2026-12-24).
-- [ ] Two people add the same Google account (e.g. a shared family account added by Mom and by Dad): whose color do its events get?
+- [x] Two people add the same Google account: whose color? The first person who added it; the sync device keeps track (Greg, 2026-12-27).
+- [ ] "Default" color: can a person change an account's color afterwards, e.g. set a shared account to another person or to Family? Colors belong to people and are unique, so it would mean choosing whose events they are.
+- [ ] Does "primary account" mean anything besides the color, e.g. the one used for new events or for reminders?
 - [ ] "Everyone who had it gets the option to hide it": is that a notification asking each person ("Dad deleted Dentist from the app. Hide it for you too?"), or does each person simply see the event marked as deleted, with a Hide button?
 - [ ] Reminders: when and how is each person notified (see [sync.md](sync.md) for the limits of Wi-Fi-only)?
 - [ ] Week start (Sunday or Monday) and 12- or 24-hour time: a family setting, or per person?
