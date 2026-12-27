@@ -27,6 +27,12 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **A family doesn't need a Stationary device:** a couple with just two phones can use the app, with one phone as the sync device. See [sync.md](sync.md) for what that means for syncing.
 
 - **A Mobile device belongs to one person.** No switching between people on it.
+- **Primary account** (Greg, 2026-12-27):
+  - **Every device gets a primary account at first setup:** on a Mobile device it's the **person's own app account** (their profile), and on a **Stationary** device it's a **family account**. No device is without one.
+  - **A device has only one primary account**, but **several devices can share one**, e.g. a person's phone and tablet.
+  - **Personal settings follow the primary account, not the device**, e.g. week start, clock and reminder defaults.
+  - **The only device settings** are whether it's the **sync device** and whether it's **Mobile or Stationary**.
+  - Google and iCloud accounts are separate and optional: they only bring in calendars (see [calendar.md](calendar.md)).
 - **Stationary devices show only family items.** Private items (gift lists, private events) never appear on them, only on their owner's Mobile device.
 - **Each parent has their own PIN**, used for parent settings and approvals on Stationary devices. The app knows which parent did what.
 - **Joining:** a new device finds the sync device on the home Wi-Fi and **asks to join**. **A parent approves** it, either on a Stationary device (with their PIN) or on their own phone. The device is set up as Mobile (whose it is) or Stationary.
@@ -56,7 +62,6 @@ The foundation is built and tested, without screens yet (2026-12-12). The calend
 - **Archived people keep their color**, so nobody else takes it and restoring them never clashes.
 - **An archived person can't make changes**: anything their phone sends is refused until a parent restores them.
 - **The family always keeps one active parent**: the last parent can't be archived or made a child.
-- **One person can have several Mobile devices** (a phone and a tablet).
 - **Someone at a Stationary device without a PIN** has a child's rights, and the log shows the action as done "at" that device.
 - **A six-digit code** shows on the joining device and on the approving screen. If they match, the parent knows the request came from the device in their hand.
 - **A denied device can ask again.** Requests don't expire.
@@ -86,3 +91,5 @@ The foundation is built and tested, without screens yet (2026-12-12). The calend
 - [ ] What can someone do at the wall tablet without entering a PIN? Today: what a child can do.
 - [ ] Should join requests expire, e.g. after a day?
 - [x] Can a Windows computer be Mobile or only Stationary? Either: every device acts exactly the same (Greg, 2026-12-22).
+- [x] Can one person have several devices? Yes: several devices can share one primary account (Greg, 2026-12-27).
+- [ ] The family account on Stationary devices: who changes its settings (week start, clock)? Claude suggests parents, with their PIN, like other family settings.
