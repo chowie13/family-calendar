@@ -1,6 +1,7 @@
 // Per-collection rules. Future areas register their collection here (time range for queries,
 // which fields name people, extra edit rules) without changing the sync engine.
 import type { JsonObject } from './json.ts';
+import { itemRange } from '../lib/calendarItems.ts';
 import { C } from './model.ts';
 
 export interface CollectionRules {
@@ -27,17 +28,14 @@ export const builtInCollections: CollectionRegistry = {
   [C.joinRequests]: { system: true, labelField: 'deviceName' },
   [C.pins]: { redactHistory: true },
   [C.hidden]: { system: true },
-  // The calendar screen's current event shape (start/end in ms). The calendar area's own design
-  // is still open (docs/decisions/calendar.md); this only keeps today's screen working.
+  // Appointments and tasks (docs/decisions/calendar.md). A repeating one is indexed over all its
+  // repeats, so a screen asking for one month finds it.
   [C.events]: {
     labelField: 'title',
     personListFields: ['memberIds'],
-    range(f) {
-      const start = num(f.start);
-      const end = num(f.end);
-      return start === null ? null : { start, end: end ?? start };
-    },
+    range: (f) => (num(f.start) === null ? null : itemRange(f as never)),
   },
+  [C.settings]: {},
 };
 
 export function rulesFor(registry: CollectionRegistry, collection: string): CollectionRules {

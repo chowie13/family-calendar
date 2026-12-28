@@ -329,7 +329,13 @@ export class Hub {
     if (op.collection === C.people) {
       must(rights.validatePerson(op.fields, this.db.queryRecords({ collection: C.people }), op.id));
     }
-    if (op.collection === C.pins && op.fields.personId !== ctx.actor.personId) throw new Rejected('own-pin-only');
+    if (op.collection === C.pins && op.fields.personId !== ctx.actor.personId) {
+      // A parent may set the first PIN for another parent who has none yet; after that, only
+      // its owner changes it (Claude's choice).
+      const target = this.get(String(op.fields.personId));
+      const hasPin = this.get(pinRecordId(String(op.fields.personId)));
+      if (!target || target.deleted || target.fields.role !== 'parent' || (hasPin && !hasPin.deleted)) throw new Rejected('own-pin-only');
+    }
     const visibility: Visibility = op.collection === C.pins ? { kind: 'system', audience: 'stationary' } : op.visibility;
     const rec = this.makeRecord(op.id, op.collection, op.fields, visibility, { at: ctx.op.at, by: ctx.actor.personId, device: ctx.deviceId });
     this.put(rec);
@@ -355,7 +361,11 @@ export class Hub {
       throw new Rejected('deleted');
     }
     const fieldNames = Object.keys(op.changes);
-    must(rights.canEdit(this.registry, ctx.actor, rec, fieldNames));
+    must(
+      rights.isTickOnly(op.changes)
+        ? rights.canTick(this.registry, ctx.actor, rec)
+        : rights.canEdit(this.registry, ctx.actor, rec, fieldNames),
+    );
 
     const apply: JsonObject = {};
     const clash: JsonObject = {};

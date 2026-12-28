@@ -52,6 +52,7 @@ export function canCreate(
   if (rulesFor(registry, collection).system) return no('system-collection');
   if (collection === C.family) return no('family-exists');
   if (visibility.kind === 'system' && collection !== C.pins) return no('system-visibility');
+  if (collection === C.settings && visibility.kind !== 'private') return no('settings-are-private');
   if (visibility.kind === 'private' && visibility.ownerId !== actor.personId) return no('private-for-someone-else');
   if (collection === C.people) return isParent(actor) ? OK : no('parents-only');
   if (collection === C.pins) return isParent(actor) ? OK : no('parents-only');
@@ -83,6 +84,26 @@ export function canEdit(
   // Areas may loosen this later, e.g. a child ticking off their own chore (still to decide per area).
   if (actor.personId !== null && record.createdBy === actor.personId) return OK;
   return no('not-your-item');
+}
+
+/** Whether a change only ticks a task off or back on: its `done`, or one repeat's `done@YYYY-MM-DD`. */
+export function isTickOnly(changes: Record<string, { mode?: string }>): boolean {
+  const entries = Object.entries(changes);
+  return entries.length > 0 && entries.every(([f, c]) => (f === 'done' || /^done@\d{4}-\d{2}-\d{2}$/.test(f)) && (c.mode === 'tick' || c.mode === 'untick'));
+}
+
+/**
+ * Ticking tasks off. Children can tick off tasks others added (Greg, 2026-12-28): the ones assigned to
+ * them, or to the whole family. At a Stationary device without a PIN the app can't tell who it is,
+ * so any family task can be ticked there (Claude's choice).
+ */
+export function canTick(registry: CollectionRegistry, actor: Actor, record: SyncRecord): Check {
+  const edit = canEdit(registry, actor, record, ['done']);
+  if (edit.ok) return edit;
+  if (record.collection !== C.events || record.fields.kind !== 'task' || !canSee(actor, record.visibility)) return edit;
+  if (actor.personId === null) return OK;
+  const assigned = Array.isArray(record.fields.memberIds) ? record.fields.memberIds : [];
+  return assigned.length === 0 || assigned.includes(actor.personId) ? OK : no('not-your-task');
 }
 
 /** Delete for everyone. Children: only items they created (Claude's choice, sync.md). */

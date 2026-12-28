@@ -4,6 +4,7 @@ import { eventsOnDay } from '../lib/events';
 import { colors, radius } from '../theme';
 import type { CalendarEvent, Member } from '../types';
 import { EventCard } from './EventCard';
+import { useApp } from '../data/AppContext';
 
 interface Props {
   anchor: Date;
@@ -15,7 +16,8 @@ interface Props {
 }
 
 export function WeekView({ anchor, today, events, members, wide }: Props) {
-  const days = weekDays(anchor);
+  const { settings } = useApp();
+  const days = weekDays(anchor, settings.weekStartsOn);
 
   if (!wide) {
     return (

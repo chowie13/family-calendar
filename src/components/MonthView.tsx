@@ -4,6 +4,7 @@ import { eventsOnDay } from '../lib/events';
 import { colors, radius } from '../theme';
 import type { CalendarEvent, Member } from '../types';
 import { EventCard } from './EventCard';
+import { useApp } from '../data/AppContext';
 
 interface Props {
   anchor: Date;
@@ -16,7 +17,8 @@ interface Props {
 }
 
 export function MonthView({ anchor, today, events, members, wide, onSelectDay }: Props) {
-  const days = monthGridDays(anchor);
+  const { settings } = useApp();
+  const days = monthGridDays(anchor, settings.weekStartsOn);
   const weeks: Date[][] = [];
   for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
   const maxShown = wide ? (weeks.length > 5 ? 3 : 4) : 0;

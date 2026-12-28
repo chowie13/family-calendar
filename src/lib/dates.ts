@@ -72,10 +72,11 @@ export function overlapsDay(start: Date, end: Date, day: Date): boolean {
   return start < dayEnd && end > dayStart;
 }
 
-/** "9:30 AM", or "9 AM" on the hour. */
-export function formatTime(d: Date): string {
+/** "9:30 AM", or "9 AM" on the hour; with the 24-hour clock, "09:30". */
+export function formatTime(d: Date, clock24 = false): string {
   const h = d.getHours();
   const m = d.getMinutes();
+  if (clock24) return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   const hour12 = h % 12 === 0 ? 12 : h % 12;
   const suffix = h < 12 ? 'AM' : 'PM';
   return m === 0 ? `${hour12} ${suffix}` : `${hour12}:${String(m).padStart(2, '0')} ${suffix}`;

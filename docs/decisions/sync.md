@@ -30,7 +30,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **Everyone:** the item is removed for the whole family, and everyone else gets a **notification** that it was deleted.
   - **If someone edited the item while another person deleted it "for everyone"**, both while apart, **the delete wins**. The person who edited is notified and can restore their version from the History page (Greg, 2026-12-12).
   - **Except items less than 10 minutes old:** these are removed quietly with no notification, since they're too new for anyone to miss. The 10 minutes count from when the item was **created** (Claude's choice, open to change).
-  - **"Just me" hides the item from my own view only.** Everyone else still has it, and I can see my hidden items and unhide them (Claude's choice, open to change).
+  - **"Just me" hides the item from my own view only.** Everyone else still has it, and I can see my hidden items and unhide them, in Settings (Claude's choice, open to change).
   - **Children** can delete "for everyone" only items they created themselves. For anything else, they get "Just me" (Claude's choice, open to change).
 - **Every action is logged** with its date and time and shown on a History page (Greg, 2026-12-12). See [history.md](history.md).
 - **One person with one phone** can use the app on their own: the phone is its own sync device, and others can join later (Greg, 2026-12-11).
@@ -118,8 +118,8 @@ Practical needs for a sync device, whatever the model:
 - **Built with Electron** (Greg approved, 2026-12-22), showing the app's existing screens through the Expo web build, with the sync core running in Electron's built-in Node.js (its database, and the home-network connections). The same screens and the same rules, from the same code as the phones.
   - Downsides: a large download (about 100 MB) and more memory than a native program, which is fine on a PC.
   - Electron also makes a Mac version later from the same code.
-  - **Built so far (2026-12-22):** the calendar screen in a window (`desktop/`), packaged for Windows as a zip with `Family Calendar.exe`. Its data is kept in memory and re-seeded with the sample family at each launch.
-  - **Next for Windows:** saving to a database on the computer (Node's SQLite, already used by the sync core's tests), running the sync device's networking in Electron's Node part, the icon by the clock, starting with Windows, and a proper installer.
+  - **Built so far (2026-12-22):** the calendar screen in a window (`desktop/`), packaged for Windows as a zip with `Family Calendar.exe`. Since 2026-12-27 it saves to a SQLite database on the computer.
+  - **Next for Windows:** running the sync device's networking in Electron's Node part, the icon by the clock, starting with Windows, and a proper installer.
   - Not chosen: Microsoft's React Native for Windows (Expo's modules, such as the database, don't support it), or Tauri (small, but its back end isn't JavaScript, so the sync core couldn't run in it directly).
 
 ## Syncing on joining the Wi-Fi: what phones allow (Claude's notes, 2026-12-11)

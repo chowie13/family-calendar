@@ -1,7 +1,7 @@
 {
   "name": "family-calendar-desktop",
   "productName": "Family Calendar",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Family Calendar for Windows: the same app as on phones and tablets, in an Electron window.",
   "private": true,
   "main": "main.cjs",

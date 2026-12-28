@@ -1,7 +1,8 @@
 // Family Calendar for Windows (and Mac later): an Electron window showing the same app as the
 // phones, from the Expo web build in ./web. The app is served through a private "app://" address,
-// never from the internet, and the page gets no access to Node.js or the computer's files.
-const { app, BrowserWindow, protocol, net, shell, Menu } = require('electron');
+// never from the internet. The page gets no access to Node.js or the computer's files, except its
+// own SQLite database through preload.cjs.
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, session } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -13,7 +14,8 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 // One window only: opening the app again brings the existing window forward.
-if (!app.requestSingleInstanceLock()) app.quit();
+const isFirst = app.requestSingleInstanceLock();
+if (!isFirst) app.quit();
 
 function serveWebBuild() {
   protocol.handle('app', (request) => {
@@ -27,6 +29,35 @@ function serveWebBuild() {
   });
 }
 
+/** The family's data, in SQLite in the user's app-data folder (e.g. %APPDATA%\Family Calendar). */
+function openDatabase() {
+  const { DatabaseSync } = require('node:sqlite');
+  const file = process.env.FAMILY_CALENDAR_DB || path.join(app.getPath('userData'), 'family.db');
+  const db = new DatabaseSync(file);
+  db.exec('PRAGMA journal_mode = WAL;');
+  ipcMain.on('fc-sql', (event, op, sql, params) => {
+    // Only the app's own page may use it.
+    if (!event.senderFrame || !event.senderFrame.url.startsWith(ORIGIN)) {
+      event.returnValue = { error: 'not allowed' };
+      return;
+    }
+    try {
+      if (op === 'exec') {
+        db.exec(sql);
+        event.returnValue = { value: null };
+      } else if (op === 'run') {
+        event.returnValue = { value: { changes: Number(db.prepare(sql).run(...params).changes) } };
+      } else if (op === 'all') {
+        event.returnValue = { value: db.prepare(sql).all(...params) };
+      } else {
+        event.returnValue = { error: 'unknown op' };
+      }
+    } catch (e) {
+      event.returnValue = { error: String((e && e.message) || e) };
+    }
+  });
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
@@ -36,8 +67,14 @@ function createWindow() {
     backgroundColor: '#F7F4EF',
     title: 'Family Calendar',
     autoHideMenuBar: true,
-    // Spell check off for now: it would download dictionaries from the internet, and nothing is typed yet.
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
+    // Spell check off: it would download dictionaries from the internet.
+    webPreferences: {
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      spellcheck: false,
+      preload: path.join(__dirname, 'preload.cjs'),
+    },
   });
   // Links to the outside world open in the normal browser, never inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -60,8 +97,14 @@ app.on('second-instance', () => {
 });
 
 app.whenReady().then(() => {
+  if (!isFirst) return;
   Menu.setApplicationMenu(null);
+  // No spell-check dictionaries: Chromium would download them from Google. The app contacts nothing outside the home.
+  session.defaultSession.setSpellCheckerEnabled(false);
+  session.defaultSession.setSpellCheckerLanguages([]);
+  session.defaultSession.setSpellCheckerDictionaryDownloadURL('https://localhost.invalid/');
   serveWebBuild();
+  openDatabase();
   createWindow();
 });
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatTime, MONTH_NAMES, WEEKDAY_NAMES } from '../lib/dates';
 import { colors, radius } from '../theme';
@@ -15,6 +16,9 @@ interface Props {
   selected: ReadonlySet<MemberId>;
   onToggleMember: (id: MemberId) => void;
   wide: boolean;
+  clock24: boolean;
+  /** Buttons: add, people, settings, parent PIN. */
+  toolbar: ReactNode;
 }
 
 const VIEWS: { key: CalendarView; label: string }[] = [
@@ -29,13 +33,14 @@ export function Header(props: Props) {
     <View style={styles.wrap}>
       <View style={[styles.row, !wide && styles.rowNarrow]}>
         <View style={styles.clock}>
-          <Text style={[styles.time, !wide && styles.timeNarrow]}>{formatTime(now)}</Text>
+          <Text style={[styles.time, !wide && styles.timeNarrow]}>{formatTime(now, props.clock24)}</Text>
           <Text style={styles.date}>
             {WEEKDAY_NAMES[now.getDay()]}, {MONTH_NAMES[now.getMonth()]} {now.getDate()}
           </Text>
         </View>
 
-        <View style={styles.controls}>
+        <View style={[styles.controls, !wide && styles.controlsNarrow]}>
+          {props.toolbar}
           <View style={styles.segment}>
             {VIEWS.map((v) => (
               <Pressable
@@ -107,7 +112,8 @@ const styles = StyleSheet.create({
   time: { fontSize: 40, fontWeight: '300', color: colors.text },
   timeNarrow: { fontSize: 28 },
   date: { fontSize: 18, color: colors.textMuted },
-  controls: { flexDirection: 'row', alignItems: 'center' },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', flexShrink: 1 },
+  controlsNarrow: { width: '100%' },
   segment: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: 3 },
   segmentItem: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: radius.sm },
   segmentActive: { backgroundColor: colors.surface },
