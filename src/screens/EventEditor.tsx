@@ -22,7 +22,6 @@ export function friendlyError(e: unknown): string {
   const code = e instanceof Error ? e.message : String(e);
   const map: Record<string, string> = {
     'not-your-item': 'Only parents, or the person who added it, can change this.',
-    'not-your-task': 'This task is for someone else.',
     'just-me-only': 'You can only delete this for yourself.',
     'parents-only': 'Only parents can do that.',
     'stationary-actor-must-be-parent': 'Enter a parent PIN first.',

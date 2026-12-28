@@ -39,6 +39,7 @@ import { newId, type Clock, type Random } from './platform.ts';
 import * as rights from './rights.ts';
 import type { Actor, Check } from './rights.ts';
 import type { LocalDatabase } from './storage/types.ts';
+import { changeField } from '../lib/calendarItems.ts';
 import { deviceCanReceive, hiddenRecordId, personCanSee, viewOf } from './visibility.ts';
 
 export class HubError extends Error {
@@ -312,6 +313,37 @@ export class Hub {
     this.db.addNotification({ ...n, id: newId(this.random, 'n_'), seq: this.nextSeq() });
   }
 
+  /**
+   * When a child ticks a task assigned to someone else, that person is notified (Greg, 2026-12-28).
+   * The same goes for someone at the wall without a PIN, and for ticking it back off (Claude's choice).
+   */
+  private notifyTicks(ctx: OpContext, rec: SyncRecord, diffs: FieldDiff[]) {
+    const by = ctx.actor.personId;
+    if (rec.collection !== C.events || rec.fields.kind !== 'task' || ctx.actor.role === 'parent') return;
+    for (const d of diffs) {
+      const m = /^done(?:@(\d{4}-\d{2}-\d{2}))?$/.exec(d.field);
+      if (!m || (d.new === true) === (d.old === true)) continue;
+      // One repeat can have its own title and people ("this one only").
+      const own = m[1] ? (rec.fields[changeField(m[1])] as JsonObject | undefined) : undefined;
+      const fields: JsonObject = { ...rec.fields, ...own };
+      const assigned = Array.isArray(fields.memberIds) ? fields.memberIds : [];
+      if (by !== null && assigned.includes(by)) continue; // it's their task too
+      for (const to of this.peopleWhoSee(rec.visibility)) {
+        if (!assigned.includes(to)) continue;
+        this.notify({
+          to,
+          at: ctx.op.at,
+          kind: d.new === true ? 'yourTaskTicked' : 'yourTaskUnticked',
+          itemId: rec.id,
+          collection: rec.collection,
+          by,
+          label: labelFor(this.registry, rec.collection, fields),
+          ...(m[1] ? { occurrence: m[1] } : {}),
+        });
+      }
+    }
+  }
+
   /** People who can see something with this visibility (not archived or permanently deleted). */
   private peopleWhoSee(visibility: Visibility): PersonId[] {
     return this.db
@@ -410,6 +442,7 @@ export class Hub {
       const res = this.setFields(rec, apply);
       rev = res.rev;
       this.log(ctx, rec, { action: 'update', changes: res.diffs });
+      this.notifyTicks(ctx, rec, res.diffs);
     }
     if (Object.keys(clash).length === 0) return { opId: ctx.op.opId, status: 'ok', rev };
 
@@ -638,6 +671,7 @@ export class Hub {
         }
         const { rev, diffs } = this.setFields(rec, revert);
         this.log(ctx, rec, { action: 'undo', undoes: entry.id, changes: diffs });
+        this.notifyTicks(ctx, rec, diffs);
         return { opId, status: 'ok', rev };
       }
       case 'delete':

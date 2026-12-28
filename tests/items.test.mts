@@ -222,7 +222,7 @@ test('saving without changing anything, or changing one detail, never overwrites
   assert.equal(now.location, 'Arena');
 });
 
-test('children tick off tasks given to them or to everyone, but can\u2019t change them (Greg, 2026-12-28)', () => {
+test('children tick off any family task, but can\u2019t change them (Greg, 2026-12-28)', () => {
   const f = makeFamily();
   const emma = f.phones.d_emmaphone;
   const task = (memberIds: string[], kind: 'task' | 'appointment' = 'task') =>
@@ -240,14 +240,67 @@ test('children tick off tasks given to them or to everyone, but can\u2019t chang
   emma.actions.untick(f.emma, hers);
   emma.sync();
   assert.equal(f.hub.db.getRecord(hers)!.fields.done, false);
-  assert.throws(() => emma.actions.tick(f.emma, dads), /not-your-task|not-your-item/);
+  emma.actions.tick(f.emma, dads);
+  assert.equal(emma.sync().results[0].status, 'ok');
+  assert.equal(f.hub.db.getRecord(dads)!.fields.done, true);
   assert.throws(() => emma.actions.tick(f.emma, appointment), /not-your-item/);
   assert.throws(() => emma.actions.update(f.emma, hers, { title: 'No dishes' }), /not-your-item/);
   // Ticking can't be used to change another detail, even from an app that skips the check.
   emma.replica.enqueue({ kind: 'update', id: hers, changes: { title: { value: true, base: 0, mode: 'tick' } }, opId: 'x', seq: 900, at: 0, actor: f.emma });
   assert.equal(emma.sync().results[0].status, 'rejected');
   // At the wall without a PIN, any family task can be ticked.
-  f.wall.tick(null, dads);
-  assert.equal(f.hub.db.getRecord(dads)!.fields.done, true);
+  f.wall.untick(null, dads);
+  assert.equal(f.hub.db.getRecord(dads)!.fields.done, false);
   assert.throws(() => f.wall.update(null, dads, { title: 'x' }), /not-your-item/);
+});
+
+test('a child ticking someone else\u2019s task notifies that person, on their own devices only (Greg, 2026-12-28)', () => {
+  const f = makeFamily();
+  const emma = f.phones.d_emmaphone;
+  const task = (memberIds: string[], more = {}) =>
+    f.wall.create(f.mom, 'events', { kind: 'task', title: 'Dishes', start: 1, end: 1, allDay: false, memberIds, done: false, ...more });
+  const notes = (to: string) => f.hub.db.queryNotifications({ to }).map((n) => [n.kind, n.by, n.label, n.occurrence]);
+  const dads = task([f.dad]);
+  const hers = task([f.emma]);
+  const both = task([f.emma, f.dad]);
+  const everyones = task([]);
+  emma.sync();
+  for (const id of [dads, hers, both, everyones]) emma.actions.tick(f.emma, id);
+  emma.sync();
+  assert.deepEqual(notes(f.dad), [['yourTaskTicked', f.emma, 'Dishes', undefined]]);
+  for (const who of [f.mom, f.emma, f.jack]) assert.deepEqual(notes(who), []);
+  for (const p of Object.values(f.phones)) p.sync();
+  assert.equal(f.phones.d_dadphone.replica.db.queryNotifications({}).length, 1);
+  assert.equal(emma.replica.db.queryNotifications({}).length, 0);
+
+  // Ticking what's already ticked says nothing; ticking it back off does.
+  f.wall.tick(null, dads);
+  assert.equal(notes(f.dad).length, 1);
+  emma.actions.untick(f.emma, dads);
+  emma.sync();
+  assert.deepEqual(notes(f.dad)[1], ['yourTaskUnticked', f.emma, 'Dishes', undefined]);
+  // Parents ticking each other's tasks, or their own: nothing.
+  f.wall.tick(f.mom, dads);
+  assert.equal(notes(f.dad).length, 2);
+
+  // One repeat given to someone else, with its own title: that person is told, not the usual one.
+  const weekly = task([f.dad], { 'x@2027-01-05': { memberIds: [f.mom], title: 'Big dishes' } });
+  f.wall.tick(null, weekly, 'done@2027-01-05');
+  assert.equal(notes(f.dad).length, 2);
+  assert.deepEqual(notes(f.mom), [['yourTaskTicked', null, 'Big dishes', '2027-01-05']]);
+
+  // Undoing a tick from history counts as ticking it back off.
+  const bins = task([f.dad], { title: 'Bins' });
+  emma.sync();
+  emma.actions.tick(f.emma, bins);
+  emma.sync();
+  const entry = f.hub.db.queryHistory({ itemId: bins, newestFirst: true })[0];
+  emma.actions.undo(f.emma, entry.id);
+  emma.sync();
+  assert.deepEqual(notes(f.dad).slice(2), [['yourTaskTicked', f.emma, 'Bins', undefined], ['yourTaskUnticked', f.emma, 'Bins', undefined]]);
+
+  // Nobody is told about an archived person's task.
+  f.wall.archivePerson(f.mom, f.dad);
+  f.wall.tick(null, bins);
+  assert.equal(notes(f.dad).length, 4);
 });

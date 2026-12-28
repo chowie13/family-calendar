@@ -93,17 +93,14 @@ export function isTickOnly(changes: Record<string, { mode?: string }>): boolean 
 }
 
 /**
- * Ticking tasks off. Children can tick off tasks others added (Greg, 2026-12-28): the ones assigned to
- * them, or to the whole family. At a Stationary device without a PIN the app can't tell who it is,
- * so any family task can be ticked there (Claude's choice).
+ * Ticking tasks off. Everyone, children included, can tick any task they can see, whoever it's
+ * assigned to; the hub then notifies the person it's assigned to (Greg, 2026-12-28).
  */
 export function canTick(registry: CollectionRegistry, actor: Actor, record: SyncRecord): Check {
   const edit = canEdit(registry, actor, record, ['done']);
   if (edit.ok) return edit;
   if (record.collection !== C.events || record.fields.kind !== 'task' || !canSee(actor, record.visibility)) return edit;
-  if (actor.personId === null) return OK;
-  const assigned = Array.isArray(record.fields.memberIds) ? record.fields.memberIds : [];
-  return assigned.length === 0 || assigned.includes(actor.personId) ? OK : no('not-your-task');
+  return OK;
 }
 
 /** Delete for everyone. Children: only items they created (Claude's choice, sync.md). */

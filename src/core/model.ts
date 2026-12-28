@@ -252,7 +252,7 @@ export interface HistoryEntry {
   undoes?: string;
 }
 
-export type NotificationKind = 'deletedForEveryone' | 'yourEditLost';
+export type NotificationKind = 'deletedForEveryone' | 'yourEditLost' | 'yourTaskTicked' | 'yourTaskUnticked';
 
 /** A notification for one person, delivered to their own devices. */
 export interface AppNotification {
@@ -266,6 +266,8 @@ export interface AppNotification {
   by: PersonId | null;
   /** The item's title or name at the time, if it had one, so the notification can say what it was. */
   label: string | null;
+  /** Which one of a repeating task was ticked, as YYYY-MM-DD (for yourTaskTicked and yourTaskUnticked). */
+  occurrence?: string;
   /** The history entry to restore from (for yourEditLost). */
   historyEntryId?: string;
 }

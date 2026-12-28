@@ -38,7 +38,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **An overdue task stays on its due date**, marked overdue, until someone ticks it off.
   - **Scheduled tasks are different from chores:** chores are a person's regular routines on their chore chart; scheduled tasks are one-off or occasional household to-dos with due dates, on the calendar.
 - **Who can add and edit events** (Greg, 2026-12-27): **everyone can add events**. Children change only events they created; parents change any.
-- **Children can tick off tasks** that others added (Greg, 2026-12-28).
+- **Children can tick off tasks** that others added (Greg, 2026-12-28), **including tasks assigned to someone else**. The person the task is assigned to gets a **notification** (Greg, 2026-12-28).
 - **Private events** (Greg, 2026-12-27): an event can be marked **Private**. It shows only on its owner's own devices, never on the wall or anyone else's.
 - **Reminders** (Greg, 2026-12-27): a pop-up notification on the **own devices of the people the event or task is for**, scheduled on the device itself, so it works away from home. Nothing on the wall.
   - **Each person sets their own reminders**, starting from a default. Whoever adds the event can also set one.
@@ -76,12 +76,13 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **Tasks** have a checkbox on the calendar. Done ones are crossed out; overdue ones are marked in red on their due date.
 - **Repeats:** every pattern decided above. Changing or deleting one asks "this one only", "this and the following ones" or "all of them".
 - **Week start and clock** are personal settings (Settings).
-- **Not built yet:** reminders (the notifications), Google and iCloud, and merging split items.
+- **A child ticking someone else's task:** allowed, and the notification is created for the task's owner and sent to their devices. It can't pop up until syncing and on-screen notifications are built.
+- **Not built yet:** reminders and on-screen notifications, Google and iCloud, and merging split items.
 
 ### Claude's choices (open to change)
 
-- **Which tasks a child can tick:** the ones assigned to them or to the whole family, not ones assigned to someone else. They still can't change or delete them.
-- **At a Stationary device without a PIN**, any family task can be ticked, since the app can't tell who it is.
+- **Ticking doesn't allow anything else:** a child still can't change or delete a task someone else added.
+- **When the task's owner is notified:** when a child who isn't one of the people it's assigned to ticks it, or someone at a Stationary device without a PIN does, since the app can't tell who that is. Ticking it back off notifies them too. A parent ticking someone's task doesn't.
 - Events with no members count as "Family".
 - **A new appointment** lasts an hour. It starts at the time pressed (rounded down to the half hour). When a date was pressed, it starts at the next full hour today, or 9:00 on other days. **A new task** is due on the chosen day, with no set time.
 - **Pressing a date in the month** lists what's already on that day above the form for adding. Items there open their details.
@@ -134,4 +135,4 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Changing or deleting a repeating event? The person chooses: this one, this and the following, or all (Greg, 2026-12-27).
 - [x] Repeat patterns? Daily, weekly on chosen days, every N weeks or months, monthly by date or weekday, yearly; ending never, on a date or after a count (Greg, 2026-12-28).
 - [x] Can a child tick off tasks someone else added? Yes (Greg, 2026-12-28).
-- [ ] Can a child tick off a task assigned to **someone else**, e.g. Dad's? Today they can't.
+- [x] Can a child tick off a task assigned to **someone else**, e.g. Dad's? Yes, and that person gets a notification (Greg, 2026-12-28).
