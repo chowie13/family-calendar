@@ -21,6 +21,8 @@ export interface CalendarStore {
   subscribePeople(onChange: (people: Person[]) => void): () => void;
   /** Appointments and tasks touching [from, to), one entry per occurrence. */
   subscribeEvents(from: Date, to: Date, onChange: (events: CalendarEvent[]) => void): () => void;
+  /** Tasks missed before `today`. A repeating task gives only its latest one. */
+  subscribeOverdue(today: Date, onChange: (tasks: CalendarEvent[]) => void): () => void;
   /** Personal settings of a person, or the family account's (null) on a Stationary device. */
   subscribeSettings(personId: string | null, onChange: (s: CalendarSettings) => void): () => void;
   getItem(recordId: string): StoredItemInfo | null;

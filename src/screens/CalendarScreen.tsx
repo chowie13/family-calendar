@@ -4,9 +4,10 @@ import { DayView } from '../components/DayView';
 import { Header } from '../components/Header';
 import { MonthView } from '../components/MonthView';
 import { WeekView } from '../components/WeekView';
+import { AllView } from '../components/AllView';
 import { Button } from '../components/ui';
 import { useApp } from '../data/AppContext';
-import { useEvents, useMembers } from '../data/StoreContext';
+import { useEvents, useMembers, useOverdue } from '../data/StoreContext';
 import {
   addDays,
   addMonths,
@@ -20,6 +21,9 @@ import { isOverdue } from '../lib/calendarItems';
 import { filterByMembers } from '../lib/events';
 import { TABLET_MIN_WIDTH } from '../theme';
 import type { CalendarView, MemberId } from '../types';
+
+/** Months the All view loads at a time. */
+const ALL_STEP = 3;
 
 /** The current time, updated at the start of every minute. */
 function useNow(): Date {
@@ -37,20 +41,19 @@ function useNow(): Date {
   return now;
 }
 
-function rangeFor(view: CalendarView, anchor: Date, weekStartsOn: number): [Date, Date] {
+function rangeFor(view: Exclude<CalendarView, 'all'>, anchor: Date, weekStartsOn: number): [Date, Date] {
   if (view === 'day') return [startOfDay(anchor), addDays(startOfDay(anchor), 1)];
   const days = view === 'week' ? weekDays(anchor, weekStartsOn) : monthGridDays(anchor, weekStartsOn);
   return [days[0], addDays(days[days.length - 1], 1)];
 }
 
 function titleFor(view: CalendarView, anchor: Date, wide: boolean, weekStartsOn: number): string {
+  if (view === 'all') return 'Everything';
   if (view === 'month') return `${MONTH_NAMES[anchor.getMonth()]} ${anchor.getFullYear()}`;
   if (view === 'day') {
     const weekday = WEEKDAY_NAMES[anchor.getDay()];
     const month = MONTH_NAMES[anchor.getMonth()];
-    return wide
-      ? `${weekday}, ${month} ${anchor.getDate()}`
-      : `${weekday.slice(0, 3)}, ${month.slice(0, 3)} ${anchor.getDate()}`;
+    return `${weekday}, ${month} ${anchor.getDate()}`;
   }
   const [first, , , , , , last] = weekDays(anchor, weekStartsOn);
   const firstLabel = `${MONTH_NAMES[first.getMonth()].slice(0, 3)} ${first.getDate()}`;
@@ -74,7 +77,10 @@ export function CalendarScreen(p: { onPeople: () => void; onSettings: () => void
   const [selected, setSelected] = useState<ReadonlySet<MemberId>>(new Set());
 
   const members = useMembers();
-  const [from, to] = rangeFor(view, anchor, ws);
+  // The All view loads a few months at a time.
+  const [allMonths, setAllMonths] = useState(ALL_STEP);
+  const allUntil = addMonths(today, allMonths);
+  const [from, to] = view === 'all' ? [today, addDays(allUntil, 1)] : rangeFor(view, anchor, ws);
   const allEvents = useEvents(from, to);
   // Checked against the clock every minute, so a screen left open shows a task turning overdue.
   const events = useMemo(
@@ -82,13 +88,25 @@ export function CalendarScreen(p: { onPeople: () => void; onSettings: () => void
     [allEvents, selected, now],
   );
 
-  // At midnight, a screen left on today moves to the new day (the wall is never touched overnight).
+  const missed = useOverdue(today, view === 'all');
+  const overdue = useMemo(() => filterByMembers(missed, selected), [missed, selected]);
+
+  /** Pressing a date adds on it (Greg, 2026-12-27). It also becomes the day the Day view shows. */
+  const addOn = (day: Date, more: { memberIds?: string[]; minutes?: number; showDay?: boolean } = {}) => {
+    if (view !== 'month' || day.getMonth() === anchor.getMonth()) setAnchor(startOfDay(day));
+    app.openAdd({ day, ...more });
+  };
+
+  // At midnight, a screen showing today moves to the new day (the wall is never touched overnight).
   const lastToday = useRef(today.getTime());
   useEffect(() => {
     const before = lastToday.current;
     if (before === today.getTime()) return;
     lastToday.current = today.getTime();
-    setAnchor((a) => (startOfDay(a).getTime() === before ? today : a));
+    setAnchor((a) => {
+      const [first, end] = rangeFor(view === 'all' ? 'day' : view, a, ws);
+      return first.getTime() <= before && before < end.getTime() ? today : a;
+    });
   }, [today.getTime()]);
 
   const step = (dir: 1 | -1) =>
@@ -110,7 +128,6 @@ export function CalendarScreen(p: { onPeople: () => void; onSettings: () => void
         clock24={app.settings.clock24}
         toolbar={
           <>
-            <Button small kind="primary" label="+ Add" onPress={() => app.openEditor({ day: view === 'day' ? anchor : isSameWeekOrMonth(view, anchor, today, ws) ? today : anchor })} />
             <Button small label="People" onPress={p.onPeople} />
             <Button small label="Settings" onPress={p.onSettings} />
             {app.session.mode === 'stationary' &&
@@ -131,7 +148,7 @@ export function CalendarScreen(p: { onPeople: () => void; onSettings: () => void
         onToggleMember={toggleMember}
         wide={wide}
       />
-      {view === 'week' && <WeekView anchor={anchor} today={today} events={events} members={members} wide={wide} />}
+      {view === 'week' && <WeekView anchor={anchor} now={now} events={events} members={members} wide={wide} onAdd={addOn} />}
       {view === 'month' && (
         <MonthView
           anchor={anchor}
@@ -139,21 +156,15 @@ export function CalendarScreen(p: { onPeople: () => void; onSettings: () => void
           events={events}
           members={members}
           wide={wide}
-          onSelectDay={(d) => {
-            setAnchor(d);
-            setView('day');
-          }}
+          onAdd={(d) => addOn(d, { showDay: true })}
         />
       )}
-      {view === 'day' && <DayView day={anchor} events={events} members={members} wide={wide} />}
+      {view === 'day' && <DayView day={startOfDay(anchor)} now={now} events={events} members={members} wide={wide} onAdd={addOn} />}
+      {view === 'all' && (
+        <AllView today={today} overdue={overdue} upcoming={events} members={members} until={allUntil} onMore={() => setAllMonths((m) => m + ALL_STEP)} />
+      )}
     </View>
   );
-}
-
-/** "Add" from week or month view picks today if it's on screen, else the first day shown. */
-function isSameWeekOrMonth(view: CalendarView, anchor: Date, today: Date, ws: number): boolean {
-  const [from, to] = rangeFor(view, anchor, ws);
-  return today >= from && today < to;
 }
 
 function peopleName(members: { id: string; name: string }[], id: string): string {

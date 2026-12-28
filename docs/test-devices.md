@@ -39,4 +39,4 @@ Serial numbers, IMEI and network addresses are deliberately not recorded here.
 
 | Date | Device | Build | How installed | Notes |
 | --- | --- | --- | --- | --- |
-| 2026-12-27 | Pixel 9a | Test build 3 (1.1.1) | APK | Installed. Testing not reported yet |
+| 2026-12-27 | Pixel 9a | Test build 3 (1.1.1) | APK | Installed. Greg asked for changes to adding, opening and showing items (made in build 4) |

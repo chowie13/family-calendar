@@ -17,7 +17,7 @@ interface Props {
   onToggleMember: (id: MemberId) => void;
   wide: boolean;
   clock24: boolean;
-  /** Buttons: add, people, settings, parent PIN. */
+  /** Buttons: people, settings, parent PIN. */
   toolbar: ReactNode;
 }
 
@@ -25,6 +25,7 @@ const VIEWS: { key: CalendarView; label: string }[] = [
   { key: 'day', label: 'Day' },
   { key: 'week', label: 'Week' },
   { key: 'month', label: 'Month' },
+  { key: 'all', label: 'All' },
 ];
 
 export function Header(props: Props) {
@@ -48,7 +49,7 @@ export function Header(props: Props) {
                 onPress={() => props.onViewChange(v.key)}
                 style={[styles.segmentItem, props.view === v.key && styles.segmentActive]}
                 accessibilityRole="button"
-                accessibilityState={{ selected: props.view === v.key }}
+                aria-selected={props.view === v.key}
               >
                 <Text style={[styles.segmentText, props.view === v.key && styles.segmentTextActive]}>
                   {v.label}
@@ -61,12 +62,19 @@ export function Header(props: Props) {
 
       <View style={[styles.row, styles.navRow]}>
         <View style={styles.nav}>
-          <NavButton label="‹" onPress={props.onPrev} accessibilityLabel="Previous" />
-          <NavButton label="Today" onPress={props.onToday} />
-          <NavButton label="›" onPress={props.onNext} accessibilityLabel="Next" />
-          <Text style={styles.title} numberOfLines={1}>
-            {props.title}
-          </Text>
+          {props.view !== 'all' && (
+            <>
+              <NavButton label="‹" onPress={props.onPrev} accessibilityLabel="Previous" />
+              <NavButton label="Today" onPress={props.onToday} />
+              <NavButton label="›" onPress={props.onNext} accessibilityLabel="Next" />
+            </>
+          )}
+          {/* The phone's Day view has the date right below, to press for adding. */}
+          {wide || props.view !== 'day' ? (
+            <Text style={styles.title} numberOfLines={1}>
+              {props.title}
+            </Text>
+          ) : null}
         </View>
 
         <View style={styles.members}>
@@ -78,7 +86,7 @@ export function Header(props: Props) {
                 onPress={() => props.onToggleMember(m.id)}
                 style={[styles.chip, { borderColor: m.color }, on && { backgroundColor: m.color }]}
                 accessibilityRole="button"
-                accessibilityState={{ selected: props.selected.has(m.id) }}
+                aria-selected={props.selected.has(m.id)}
               >
                 <Text style={[styles.chipText, { color: on ? '#FFFFFF' : m.color }]}>{m.name}</Text>
               </Pressable>

@@ -4,19 +4,21 @@ A family wall calendar: a Lenovo tablet on the wall plus phones, all kept in syn
 
 ## Status
 
-Test build 3: first setup of the real family, people, and the calendar with appointments, tasks and repeats. Each device keeps its own data; syncing between devices isn't built yet.
+Test build 4: first setup of the real family, people, and the calendar with appointments, tasks and repeats. Each device keeps its own data; syncing between devices isn't built yet.
 
 The calendar screen:
 
-- **Week view:** seven day columns on the tablet, a scrolling list of days on phones.
-- **Month view:** event titles in each day on the tablet, colored dots on phones. Tap a day to open it.
-- **Day view:** a column per family member, plus a Family column, on the tablet. One list on phones.
-- **Header:** a live clock, Day/Week/Month, previous/next and Today, and member chips that filter the calendar.
+- **Week view:** seven day columns by the hour. Items are as tall as they are long; ones at the same time are indented.
+- **Month view:** each day's items as bars; one lasting several days is a single bar.
+- **Day view:** by the hour, with a column per family member plus Family on the tablet, and one column on phones.
+- **All view:** overdue tasks, then everything from today on.
+- **Adding and opening:** press a date or an empty time to add; press an item for its details, then Edit.
+- **Header:** a live clock, Day/Week/Month/All, previous/next and Today, and member chips that filter the calendar.
 - **Tablet screen:** stays on while the app is open.
 
 - **Sync foundation** (`src/core/`, no screens yet): the local database, the family/people/devices data, the syncing rules, history, joining and encryption. See `src/core/README.md`.
 
-Not built yet: syncing over the home Wi-Fi from phones (needs a native module), the setup, people, joining and History screens, Google/iCloud, adding events, chores, recipes, grocery lists, gift lists, goals, showing notifications, kiosk mode. The plan for each area is in `docs/`.
+Not built yet: syncing over the home Wi-Fi from phones (needs a native module), the joining and History screens, Google/iCloud, chores, recipes, grocery lists, gift lists, goals, showing notifications, kiosk mode. The plan for each area is in `docs/`.
 
 ## Run it
 
@@ -30,9 +32,6 @@ npm start            # then scan the QR code with the Expo Go app on an Android 
 
 The Windows app is in `desktop/` (see `desktop/README.md`). The Android APK is built with `npx expo prebuild --platform android` and `./gradlew assembleRelease` in `android/`.
 
-```bash
-```
-
 Other commands:
 
 ```bash
@@ -45,8 +44,8 @@ npm run export:web   # builds a browser preview into dist/ (for development only
 
 ```
 App.tsx                 entry: providers, keep-screen-on, picks the data store
-src/screens/            CalendarScreen (view switching, date navigation, filters)
-src/components/         Header, WeekView, MonthView, DayView, EventCard
+src/screens/            CalendarScreen, EventDetails, EventEditor, setup, people, settings
+src/components/         Header, WeekView, MonthView, DayView, AllView, TimeGrid (the hours), ItemBar
 src/data/               the CalendarStore interface, the local store, sample data, React hooks
 src/core/               the sync core: plain TypeScript, no React Native (reused by the Windows program)
 src/platform/           expo/ (phones, tablet) and node/ (Windows program, tests) parts of the core

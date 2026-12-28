@@ -53,7 +53,8 @@ export interface CalendarEvent {
   split: boolean;
 }
 
-export type CalendarView = 'day' | 'week' | 'month';
+/** 'all': everything in date order, overdue tasks included. */
+export type CalendarView = 'day' | 'week' | 'month' | 'all';
 
 /** Personal settings, which follow the primary account (Greg, 2026-12-27). */
 export interface CalendarSettings {

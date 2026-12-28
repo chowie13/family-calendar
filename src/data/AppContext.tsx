@@ -11,6 +11,14 @@ import { personRole, type Session } from './session';
 
 const UNLOCK_MS = 5 * 60 * 1000;
 
+export interface AddTarget {
+  day: Date;
+  /** Minutes from midnight, when an empty time was pressed. */
+  minutes?: number;
+  memberIds?: string[];
+  showDay?: boolean;
+}
+
 export interface AppState {
   session: Session;
   /** The person acting now, or null (someone at a Stationary device without a PIN). */
@@ -21,7 +29,10 @@ export interface AppState {
   unlockedParent: string | null;
   unlock(pin: string): boolean;
   lock(): void;
-  openEditor(target: { event?: CalendarEvent; day?: Date }): void;
+  /** Opens an item's details. */
+  openItem(event: CalendarEvent): void;
+  /** Adds on a day. `showDay` lists what's already there (from the month view, where it doesn't all fit). */
+  openAdd(target: AddTarget): void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -47,7 +58,7 @@ export function parentWithPin(session: Session, pin: string): string | null {
   return null;
 }
 
-export function AppProvider(p: { session: Session; openEditor: AppState['openEditor']; children: ReactNode }) {
+export function AppProvider(p: { session: Session; openItem: AppState['openItem']; openAdd: AppState['openAdd']; children: ReactNode }) {
   const { session } = p;
   const [unlockedParent, setUnlocked] = useState<string | null>(null);
   const [unlockedAt, setUnlockedAt] = useState(0);
@@ -83,9 +94,10 @@ export function AppProvider(p: { session: Session; openEditor: AppState['openEdi
       unlockedParent,
       unlock,
       lock: () => setUnlocked(null),
-      openEditor: p.openEditor,
+      openItem: p.openItem,
+      openAdd: p.openAdd,
     }),
-    [session, actor, role, settings, unlockedParent, unlock, p.openEditor],
+    [session, actor, role, settings, unlockedParent, unlock, p.openItem, p.openAdd],
   );
   return <Ctx.Provider value={value}>{p.children}</Ctx.Provider>;
 }

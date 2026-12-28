@@ -50,18 +50,29 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **Yearly.**
   - A repeat goes on **forever** by default, or **until a chosen date**, or **a set number of times**.
 - **Repeating events and tasks** (Greg, 2026-12-27): when someone changes or deletes one that repeats, they choose **this one only**, **this and the following ones**, or **all of them**.
+- **Adding, opening and seeing items** (Greg, 2026-12-27, after trying test build 3):
+  - **Press a date to add.** There's no Add button.
+  - **Selecting an item opens a details screen**, designed to look nice, with an **Edit button** that switches to editing.
+  - An **"All" view** lists everything in order of date, **including overdue** items.
+- **How items look on the calendar** (Greg, 2026-12-28):
+  - **The items themselves show, never just dots**, on phones too.
+  - **An item lasting several hours or days is drawn that long, with no gaps** between the hours or days.
+  - **Items at the same time are slightly indented**, so you can see where each one starts and ends.
 - **Week start and clock** (Greg, 2026-12-27):
   - The default is **Sunday** and a **12-hour** clock.
   - They're **personal settings**, so they follow the person's primary account to all their devices. On Stationary devices they're the family account's settings (see [family-devices.md](family-devices.md)).
 
 ## Built
 
-- **The calendar screen** (since test build 2, 2026-12-27), on the family's real data:
-  - **Week view:** seven day columns on wide screens, a list of days on phones.
-  - **Month view:** tap a day to open it.
-  - **Day view:** a column per family member, plus a "Family" column.
-  - **Header:** a live clock, previous/next and Today, filtering by family member, **+ Add**, People and Settings.
-- **Appointments and tasks:** add, change and delete, with title, time (or all day), place, who it's for, notes, repeats and private. Tap one to open it.
+- **The calendar screen** (redrawn in test build 4, 2026-12-28), on the family's real data:
+  - **Week view:** seven day columns by the hour, on phones too. Items are as tall as they are long.
+  - **Month view:** each day's items as bars. One lasting several days is a single bar across them. "+2 more" shows when they don't all fit.
+  - **Day view:** by the hour. A column per family member plus a "Family" column on wide screens, one column on phones.
+  - **All view:** overdue tasks first, then everything from today on, by day.
+  - **Header:** a live clock, previous/next and Today, filtering by family member, People and Settings.
+- **Adding:** press a date, or an empty time in the Day and Week views.
+- **Details screen:** when, repeats, where, who and notes, with Edit, Delete and, for tasks, Mark done.
+- **Appointments and tasks:** add, change and delete, with title, time (or all day), place, who it's for, notes, repeats and private.
 - **Tasks** have a checkbox on the calendar. Done ones are crossed out; overdue ones are marked in red on their due date.
 - **Repeats:** every pattern decided above. Changing or deleting one asks "this one only", "this and the following ones" or "all of them".
 - **Week start and clock** are personal settings (Settings).
@@ -72,7 +83,14 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - **Which tasks a child can tick:** the ones assigned to them or to the whole family, not ones assigned to someone else. They still can't change or delete them.
 - **At a Stationary device without a PIN**, any family task can be ticked, since the app can't tell who it is.
 - Events with no members count as "Family".
-- **A new appointment** starts at the next full hour and lasts an hour. **A new task** is due on the chosen day, with no set time.
+- **A new appointment** lasts an hour. It starts at the time pressed (rounded down to the half hour). When a date was pressed, it starts at the next full hour today, or 9:00 on other days. **A new task** is due on the chosen day, with no set time.
+- **Pressing a date in the month** lists what's already on that day above the form for adding. Items there open their details.
+- **Pressing in a person's column** in the Day view adds for that person.
+- **All-day items, and ones lasting 24 hours or more**, are in a strip above the hours.
+- **Items starting within half an hour of each other** are side by side instead of indented, since an indent would cover the first one's title.
+- **An item that ends before 6 AM** stays on the day it started in the month, e.g. a party until 1 AM.
+- **The All view starts with overdue tasks, then today.** It shows 3 months, with "Show more" for 3 more. Past appointments are in the other views. A repeating task that was missed several times shows once, for the latest time.
+- **The Day and Week views open near the current time**, and follow it through the day when nobody has touched the screen for 10 minutes. A screen showing today moves to the new day at midnight.
 - **Times** are picked in 5-minute steps.
 - **Monthly on a date that some months don't have** (e.g. the 31st): those months are skipped. **"The 5th Tuesday"** means the last Tuesday.
 - **Changing the repeat itself** offers only "this and the following" or "all", not "this one only".

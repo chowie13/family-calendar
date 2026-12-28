@@ -20,7 +20,7 @@ const launch = () => electron.launch({ executablePath: require('electron'), args
   await win.getByText('Create family').click();
   await win.waitForTimeout(800);
   // Someone at the shared device, no PIN: can add a family event.
-  await win.getByText('+ Add').click();
+  await win.getByRole('button', { name: `Add on ${new Date().toDateString()}` }).click();
   await win.getByLabel('Title').fill('Pizza night');
   await win.getByText('Save', { exact: true }).click();
   await win.waitForTimeout(300);

@@ -1,10 +1,11 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { isSameDay, monthGridDays, WEEKDAY_NAMES } from '../lib/dates';
-import { eventsOnDay } from '../lib/events';
-import { colors, radius } from '../theme';
-import type { CalendarEvent, Member } from '../types';
-import { EventCard } from './EventCard';
 import { useApp } from '../data/AppContext';
+import { isSameDay, monthGridDays, WEEKDAY_NAMES } from '../lib/dates';
+import { barsForDays, fitBars } from '../lib/layout';
+import { colors } from '../theme';
+import type { CalendarEvent, Member } from '../types';
+import { ItemBar } from './ItemBar';
 
 interface Props {
   anchor: Date;
@@ -12,16 +13,19 @@ interface Props {
   events: CalendarEvent[];
   members: Member[];
   wide: boolean;
-  /** Tapping a day opens it in day view. */
-  onSelectDay: (day: Date) => void;
+  /** Pressing a date adds on it, with what's already there listed above. */
+  onAdd: (day: Date) => void;
 }
 
-export function MonthView({ anchor, today, events, members, wide, onSelectDay }: Props) {
+/** The items themselves, on the phone too; ones lasting days run across them unbroken (Greg, 2026-12-28). */
+export function MonthView({ anchor, today, events, members, wide, onAdd }: Props) {
   const { settings } = useApp();
+  const [rowHeight, setRowHeight] = useState(0);
   const days = monthGridDays(anchor, settings.weekStartsOn);
   const weeks: Date[][] = [];
   for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
-  const maxShown = wide ? (weeks.length > 5 ? 3 : 4) : 0;
+  const lane = wide ? 19 : 16;
+  const lanes = Math.max(1, Math.floor((rowHeight - TOP - 2) / lane));
 
   return (
     <View style={styles.wrap}>
@@ -32,83 +36,55 @@ export function MonthView({ anchor, today, events, members, wide, onSelectDay }:
           </Text>
         ))}
       </View>
-      {weeks.map((week) => (
-        <View key={week[0].toISOString()} style={styles.weekRow}>
-          {week.map((day) => {
-            const dayEvents = eventsOnDay(events, day);
-            const inMonth = day.getMonth() === anchor.getMonth();
-            const isToday = isSameDay(day, today);
-            const extra = dayEvents.length - maxShown;
-            return (
-              <Pressable
-                key={day.toISOString()}
-                onPress={() => onSelectDay(day)}
-                style={[styles.cell, !inMonth && styles.cellOut]}
-                accessibilityRole="button"
-                accessibilityLabel={`${day.toDateString()}, ${dayEvents.length} events`}
-              >
-                <View style={[styles.dateBadge, isToday && styles.dateBadgeToday]}>
-                  <Text style={[styles.dateText, !inMonth && styles.dateTextOut, isToday && styles.dateTextToday]}>
-                    {day.getDate()}
-                  </Text>
-                </View>
-                {wide ? (
-                  <>
-                    {dayEvents.slice(0, maxShown).map((e) => (
-                      <EventCard key={e.id} event={e} members={members} day={day} compact />
-                    ))}
-                    {extra > 0 && <Text style={styles.more}>+{extra} more</Text>}
-                  </>
-                ) : (
-                  <View style={styles.dots}>
-                    {dayEvents.slice(0, 4).map((e) => (
-                      <View
-                        key={e.id}
-                        style={[
-                          styles.dot,
-                          { backgroundColor: members.find((m) => m.id === e.memberIds[0])?.color ?? colors.family },
-                        ]}
-                      />
-                    ))}
-                  </View>
-                )}
-              </Pressable>
-            );
-          })}
-        </View>
-      ))}
+      {weeks.map((week, w) => {
+        const { shown, hidden } = fitBars(barsForDays(events, week), lanes, 7);
+        return (
+          <View key={week[0].toISOString()} style={styles.week} onLayout={w === 0 ? (e) => setRowHeight(e.nativeEvent.layout.height) : undefined}>
+            {week.map((day, i) => {
+              const inMonth = day.getMonth() === anchor.getMonth();
+              const isToday = isSameDay(day, today);
+              return (
+                <Pressable key={day.toISOString()} onPress={() => onAdd(day)} style={[styles.cell, i > 0 && styles.cellLine, !inMonth && styles.cellOut]} accessible={false} focusable={false}>
+                  <Pressable
+                    onPress={() => onAdd(day)}
+                    style={[styles.badge, isToday && styles.badgeToday]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Add on ${day.toDateString()}`}
+                  >
+                    <Text style={[styles.date, !inMonth && styles.dateOut, isToday && styles.dateToday]}>{day.getDate()}</Text>
+                  </Pressable>
+                  {hidden[i] > 0 ? (
+                    <Text style={[styles.more, { top: TOP + (lanes - 1) * lane, lineHeight: lane }]} numberOfLines={1}>
+                      +{hidden[i]}
+                      {wide ? ' more' : ''}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+            {rowHeight > 0 && shown.map((b) => <ItemBar key={b.event.id} bar={b} dayCount={7} height={lane} top={TOP + b.lane * lane} members={members} wide={wide} />)}
+          </View>
+        );
+      })}
     </View>
   );
 }
 
+/** Space for the date at the top of each day. */
+const TOP = 26;
+
 const styles = StyleSheet.create({
-  wrap: { flex: 1, paddingHorizontal: 12, paddingBottom: 12 },
-  headerRow: { flexDirection: 'row', marginBottom: 4 },
-  headerText: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-  },
-  weekRow: { flex: 1, flexDirection: 'row', gap: 4, marginBottom: 4 },
-  cell: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: 4,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  cellOut: { backgroundColor: colors.surfaceMuted },
-  dateBadge: { alignSelf: 'flex-start', minWidth: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
-  dateBadgeToday: { backgroundColor: colors.today },
-  dateText: { fontSize: 13, fontWeight: '600', color: colors.text },
-  dateTextOut: { color: colors.textMuted },
-  dateTextToday: { color: colors.accentText },
-  more: { fontSize: 11, color: colors.textMuted, fontWeight: '600', paddingLeft: 4 },
-  dots: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, paddingLeft: 2 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  wrap: { flex: 1, backgroundColor: colors.surface, borderTopWidth: 1, borderColor: colors.border },
+  headerRow: { flexDirection: 'row', paddingVertical: 4 },
+  headerText: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase' },
+  week: { flex: 1, flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, overflow: 'hidden' },
+  cell: { flex: 1 },
+  cellLine: { borderLeftWidth: 1, borderLeftColor: colors.border },
+  cellOut: { backgroundColor: colors.background },
+  badge: { alignSelf: 'center', minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  badgeToday: { backgroundColor: colors.today },
+  date: { fontSize: 13, fontWeight: '600', color: colors.text },
+  dateOut: { color: colors.textMuted },
+  dateToday: { color: colors.accentText },
+  more: { position: 'absolute', left: 0, right: 0, textAlign: 'center', fontSize: 11, color: colors.textMuted, fontWeight: '700' },
 });
