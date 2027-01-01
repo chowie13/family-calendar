@@ -17,7 +17,7 @@ export function Button(p: {
     <Pressable
       onPress={p.disabled ? undefined : p.onPress}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!p.disabled }}
+      aria-disabled={!!p.disabled}
       style={({ pressed }) => [
         styles.button,
         p.small && styles.buttonSmall,
@@ -57,7 +57,7 @@ export function Segmented<T extends string | number>(p: { value: T; options: { v
             onPress={() => p.onChange(o.value)}
             style={[styles.segmentItem, on && styles.segmentOn]}
             accessibilityRole="button"
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
           >
             <Text style={[styles.segmentText, on && styles.segmentTextOn]}>{o.label}</Text>
           </Pressable>
@@ -81,7 +81,7 @@ export function ColorSwatches(p: { palette: string[]; value: string; taken: stri
             onPress={isTaken ? undefined : () => p.onChange(c)}
             accessibilityRole="button"
             accessibilityLabel={isTaken ? `${c}, taken` : c}
-            accessibilityState={{ selected: on, disabled: isTaken }}
+            aria-selected={on} aria-disabled={isTaken}
             style={[styles.swatch, { backgroundColor: c }, on && styles.swatchOn, isTaken && styles.swatchTaken]}
           >
             {isTaken ? <Text style={styles.swatchMark}>×</Text> : on ? <Text style={styles.swatchMark}>✓</Text> : null}
@@ -115,17 +115,19 @@ function Backdrop(p: { children: ReactNode }) {
 }
 
 /** A full-height panel over the current screen, with a title bar. */
-export function Sheet(p: { visible: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Sheet(p: { visible: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; /** Replaces the title bar. */ header?: ReactNode }) {
   return (
     <Modal visible={p.visible} transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={p.onClose}>
       <Backdrop>
         <View style={[styles.sheet, p.wide && styles.sheetWide]}>
+          {p.header ?? (
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle} numberOfLines={1}>
               {p.title}
             </Text>
             <Button label="Close" onPress={p.onClose} small />
           </View>
+          )}
           <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
             {p.children}
           </ScrollView>

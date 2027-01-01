@@ -38,7 +38,7 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **An overdue task stays on its due date**, marked overdue, until someone ticks it off.
   - **Scheduled tasks are different from chores:** chores are a person's regular routines on their chore chart; scheduled tasks are one-off or occasional household to-dos with due dates, on the calendar.
 - **Who can add and edit events** (Greg, 2026-12-27): **everyone can add events**. Children change only events they created; parents change any.
-- **Children can tick off tasks** that others added (Greg, 2026-12-28).
+- **Children can tick off tasks** that others added (Greg, 2026-12-28), **including tasks assigned to someone else**. The person the task is assigned to gets a **notification** (Greg, 2026-12-28).
 - **Private events** (Greg, 2026-12-27): an event can be marked **Private**. It shows only on its owner's own devices, never on the wall or anyone else's.
 - **Reminders** (Greg, 2026-12-27): a pop-up notification on the **own devices of the people the event or task is for**, scheduled on the device itself, so it works away from home. Nothing on the wall.
   - **Each person sets their own reminders**, starting from a default. Whoever adds the event can also set one.
@@ -50,29 +50,48 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
   - **Yearly.**
   - A repeat goes on **forever** by default, or **until a chosen date**, or **a set number of times**.
 - **Repeating events and tasks** (Greg, 2026-12-27): when someone changes or deletes one that repeats, they choose **this one only**, **this and the following ones**, or **all of them**.
+- **Adding, opening and seeing items** (Greg, 2026-12-27, after trying test build 3):
+  - **Press a date to add.** There's no Add button.
+  - **Selecting an item opens a details screen**, designed to look nice, with an **Edit button** that switches to editing.
+  - An **"All" view** lists everything in order of date, **including overdue** items.
+- **How items look on the calendar** (Greg, 2026-12-28):
+  - **The items themselves show, never just dots**, on phones too.
+  - **An item lasting several hours or days is drawn that long, with no gaps** between the hours or days.
+  - **Items at the same time are slightly indented**, so you can see where each one starts and ends.
 - **Week start and clock** (Greg, 2026-12-27):
   - The default is **Sunday** and a **12-hour** clock.
   - They're **personal settings**, so they follow the person's primary account to all their devices. On Stationary devices they're the family account's settings (see [family-devices.md](family-devices.md)).
 
 ## Built
 
-- **The calendar screen** (since test build 2, 2026-12-27), on the family's real data:
-  - **Week view:** seven day columns on wide screens, a list of days on phones.
-  - **Month view:** tap a day to open it.
-  - **Day view:** a column per family member, plus a "Family" column.
-  - **Header:** a live clock, previous/next and Today, filtering by family member, **+ Add**, People and Settings.
-- **Appointments and tasks:** add, change and delete, with title, time (or all day), place, who it's for, notes, repeats and private. Tap one to open it.
+- **The calendar screen** (redrawn in test build 4, 2026-12-28), on the family's real data:
+  - **Week view:** seven day columns by the hour, on phones too. Items are as tall as they are long.
+  - **Month view:** each day's items as bars. One lasting several days is a single bar across them. "+2 more" shows when they don't all fit.
+  - **Day view:** by the hour. A column per family member plus a "Family" column on wide screens, one column on phones.
+  - **All view:** overdue tasks first, then everything from today on, by day.
+  - **Header:** a live clock, previous/next and Today, filtering by family member, People and Settings.
+- **Adding:** press a date, or an empty time in the Day and Week views.
+- **Details screen:** when, repeats, where, who and notes, with Edit, Delete and, for tasks, Mark done.
+- **Appointments and tasks:** add, change and delete, with title, time (or all day), place, who it's for, notes, repeats and private.
 - **Tasks** have a checkbox on the calendar. Done ones are crossed out; overdue ones are marked in red on their due date.
 - **Repeats:** every pattern decided above. Changing or deleting one asks "this one only", "this and the following ones" or "all of them".
 - **Week start and clock** are personal settings (Settings).
-- **Not built yet:** reminders (the notifications), Google and iCloud, and merging split items.
+- **A child ticking someone else's task:** allowed, and the notification is created for the task's owner and sent to their devices. It can't pop up until syncing and on-screen notifications are built.
+- **Not built yet:** reminders and on-screen notifications, Google and iCloud, and merging split items.
 
 ### Claude's choices (open to change)
 
-- **Which tasks a child can tick:** the ones assigned to them or to the whole family, not ones assigned to someone else. They still can't change or delete them.
-- **At a Stationary device without a PIN**, any family task can be ticked, since the app can't tell who it is.
+- **Ticking doesn't allow anything else:** a child still can't change or delete a task someone else added.
+- **When the task's owner is notified:** when a child who isn't one of the people it's assigned to ticks it, or someone at a Stationary device without a PIN does, since the app can't tell who that is. Ticking it back off notifies them too. A parent ticking someone's task doesn't.
 - Events with no members count as "Family".
-- **A new appointment** starts at the next full hour and lasts an hour. **A new task** is due on the chosen day, with no set time.
+- **A new appointment** lasts an hour. It starts at the time pressed (rounded down to the half hour). When a date was pressed, it starts at the next full hour today, or 9:00 on other days. **A new task** is due on the chosen day, with no set time.
+- **Pressing a date in the month** lists what's already on that day above the form for adding. Items there open their details.
+- **Pressing in a person's column** in the Day view adds for that person.
+- **All-day items, and ones lasting 24 hours or more**, are in a strip above the hours.
+- **Items starting within half an hour of each other** are side by side instead of indented, since an indent would cover the first one's title.
+- **An item that ends before 6 AM** stays on the day it started in the month, e.g. a party until 1 AM.
+- **The All view starts with overdue tasks, then today.** It shows 3 months, with "Show more" for 3 more. Past appointments are in the other views. A repeating task that was missed several times shows once, for the latest time.
+- **The Day and Week views open near the current time**, and follow it through the day when nobody has touched the screen for 10 minutes. A screen showing today moves to the new day at midnight.
 - **Times** are picked in 5-minute steps.
 - **Monthly on a date that some months don't have** (e.g. the 31st): those months are skipped. **"The 5th Tuesday"** means the last Tuesday.
 - **Changing the repeat itself** offers only "this and the following" or "all", not "this one only".
@@ -116,4 +135,4 @@ Decisions come from **Greg**. If something isn't decided here, ask Greg before b
 - [x] Changing or deleting a repeating event? The person chooses: this one, this and the following, or all (Greg, 2026-12-27).
 - [x] Repeat patterns? Daily, weekly on chosen days, every N weeks or months, monthly by date or weekday, yearly; ending never, on a date or after a count (Greg, 2026-12-28).
 - [x] Can a child tick off tasks someone else added? Yes (Greg, 2026-12-28).
-- [ ] Can a child tick off a task assigned to **someone else**, e.g. Dad's? Today they can't.
+- [x] Can a child tick off a task assigned to **someone else**, e.g. Dad's? Yes, and that person gets a notification (Greg, 2026-12-28).

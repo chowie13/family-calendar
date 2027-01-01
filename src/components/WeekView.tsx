@@ -1,95 +1,60 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { isSameDay, weekDays, WEEKDAY_NAMES } from '../lib/dates';
-import { eventsOnDay } from '../lib/events';
-import { colors, radius } from '../theme';
-import type { CalendarEvent, Member } from '../types';
-import { EventCard } from './EventCard';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../data/AppContext';
+import { isSameDay, weekDays, WEEKDAY_NAMES } from '../lib/dates';
+import { barsForDays, isStripItem } from '../lib/layout';
+import { colors } from '../theme';
+import type { CalendarEvent, Member } from '../types';
+import { TimeGrid } from './TimeGrid';
 
 interface Props {
   anchor: Date;
-  today: Date;
+  now: Date;
   events: CalendarEvent[];
   members: Member[];
-  /** Tablet: seven columns side by side. Phone: one day under another. */
   wide: boolean;
+  /** Pressing a date adds on that day; pressing an empty time adds at that time. */
+  onAdd: (day: Date, more?: { minutes?: number }) => void;
 }
 
-export function WeekView({ anchor, today, events, members, wide }: Props) {
+/** Seven days side by side, by the hour. */
+export function WeekView({ anchor, now, events, members, wide, onAdd }: Props) {
   const { settings } = useApp();
   const days = weekDays(anchor, settings.weekStartsOn);
-
-  if (!wide) {
-    return (
-      <ScrollView contentContainerStyle={styles.list}>
-        {days.map((day) => {
-          const dayEvents = eventsOnDay(events, day);
-          const isToday = isSameDay(day, today);
-          return (
-            <View key={day.toISOString()} style={styles.listDay}>
-              <DayLabel day={day} isToday={isToday} />
-              {dayEvents.length === 0 ? (
-                <Text style={styles.empty}>Nothing planned</Text>
-              ) : (
-                dayEvents.map((e) => <EventCard key={e.id} event={e} members={members} day={day} />)
-              )}
-            </View>
-          );
-        })}
-      </ScrollView>
-    );
-  }
-
   return (
-    <View style={styles.columns}>
-      {days.map((day) => {
-        const isToday = isSameDay(day, today);
-        return (
-          <View key={day.toISOString()} style={[styles.column, isToday && styles.columnToday]}>
-            <DayLabel day={day} isToday={isToday} />
-            <ScrollView style={styles.columnScroll} showsVerticalScrollIndicator={false}>
-              {eventsOnDay(events, day).map((e) => (
-                <EventCard key={e.id} event={e} members={members} day={day} />
-              ))}
-            </ScrollView>
-          </View>
-        );
-      })}
-    </View>
+    <TimeGrid
+      wide={wide}
+      now={now}
+      members={members}
+      bars={barsForDays(events.filter(isStripItem), days)}
+      columns={days.map((day) => ({
+        key: String(day.getDay()),
+        day,
+        events,
+        header: <DayLabel day={day} isToday={isSameDay(day, now)} wide={wide} onPress={() => onAdd(day)} />,
+      }))}
+      onAdd={(c, minutes) => onAdd(c.day, { minutes })}
+    />
   );
 }
 
-function DayLabel({ day, isToday }: { day: Date; isToday: boolean }) {
+function DayLabel({ day, isToday, wide, onPress }: { day: Date; isToday: boolean; wide: boolean; onPress: () => void }) {
   return (
-    <View style={styles.dayLabel}>
+    <Pressable onPress={onPress} style={[styles.label, wide && styles.labelWide]} accessibilityRole="button" accessibilityLabel={`Add on ${day.toDateString()}`}>
       <Text style={[styles.weekday, isToday && styles.todayText]}>{WEEKDAY_NAMES[day.getDay()].slice(0, 3)}</Text>
-      <View style={[styles.dateBadge, isToday && styles.dateBadgeToday]}>
-        <Text style={[styles.dateText, isToday && styles.dateTextToday]}>{day.getDate()}</Text>
+      <View style={[styles.badge, isToday && styles.badgeToday]}>
+        <Text style={[styles.date, isToday && styles.dateToday]}>{day.getDate()}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  columns: { flex: 1, flexDirection: 'row', paddingHorizontal: 12, paddingBottom: 12, gap: 8 },
-  column: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  columnToday: { borderColor: colors.today, borderWidth: 2 },
-  columnScroll: { flex: 1 },
-  dayLabel: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  weekday: { fontSize: 14, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase' },
+  label: { alignItems: 'center', paddingVertical: 4 },
+  labelWide: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingVertical: 6 },
+  weekday: { fontSize: 12, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase' },
   todayText: { color: colors.today },
-  dateBadge: { minWidth: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  dateBadgeToday: { backgroundColor: colors.today },
-  dateText: { fontSize: 18, fontWeight: '600', color: colors.text },
-  dateTextToday: { color: colors.accentText },
-  list: { paddingHorizontal: 12, paddingBottom: 24, gap: 10 },
-  listDay: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 10, borderWidth: 1, borderColor: colors.border },
-  empty: { fontSize: 13, color: colors.textMuted, paddingVertical: 4 },
+  badge: { minWidth: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  badgeToday: { backgroundColor: colors.today },
+  date: { fontSize: 17, fontWeight: '600', color: colors.text },
+  dateToday: { color: colors.accentText },
 });

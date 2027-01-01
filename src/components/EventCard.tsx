@@ -12,11 +12,9 @@ interface Props {
   members: Member[];
   /** The day the card is shown on, to label multi-day events. */
   day: Date;
-  /** Month view: one line, smaller text. */
-  compact?: boolean;
 }
 
-const OVERDUE = '#B5443B';
+const OVERDUE = colors.overdue;
 
 function timeLabel(event: CalendarEvent, day: Date, clock24: boolean): string {
   if (event.kind === 'task') return event.allDay ? 'To do' : `Due ${formatTime(event.start, clock24)}`;
@@ -25,8 +23,8 @@ function timeLabel(event: CalendarEvent, day: Date, clock24: boolean): string {
   return formatTime(event.start, clock24);
 }
 
-export function EventCard({ event, members, day, compact }: Props) {
-  const { session, actor, settings, openEditor } = useApp();
+export function EventCard({ event, members, day }: Props) {
+  const { session, actor, settings, openItem } = useApp();
   const eventMembers = members.filter((m) => event.memberIds.includes(m.id));
   const [main] = eventColors(event, members, colors.family);
   const label = timeLabel(event, day, settings.clock24);
@@ -41,18 +39,18 @@ export function EventCard({ event, members, day, compact }: Props) {
       // Refused (e.g. not allowed): nothing changes.
     }
   };
-  const open = () => openEditor({ event });
+  const open = () => openItem(event);
 
   const box = isTask ? (
     <Pressable
       onPress={canTick ? toggle : open}
       hitSlop={8}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: event.done, disabled: !canTick }}
+      aria-checked={event.done} aria-disabled={!canTick}
       accessibilityLabel={`${event.title}: ${event.done ? 'done' : 'not done'}`}
-      style={[styles.box, compact && styles.boxSmall, { borderColor: event.overdue ? OVERDUE : main }, event.done && { backgroundColor: main }]}
+      style={[styles.box, { borderColor: event.overdue ? OVERDUE : main }, event.done && { backgroundColor: main }]}
     >
-      {event.done ? <Text style={[styles.tick, compact && styles.tickSmall]}>✓</Text> : null}
+      {event.done ? <Text style={styles.tick}>✓</Text> : null}
     </Pressable>
   ) : null;
 
@@ -64,17 +62,6 @@ export function EventCard({ event, members, day, compact }: Props) {
       {event.repeat ? <Text style={[styles.badge, filled && styles.onColor]}>↻</Text> : null}
     </>
   );
-
-  if (compact) {
-    return (
-      <Pressable onPress={open} style={[styles.compact, filled && { backgroundColor: main }]} accessibilityRole="button" accessibilityLabel={event.title}>
-        {box ?? (!filled && <View style={[styles.dot, { backgroundColor: main }]} />)}
-        <Text numberOfLines={1} style={[styles.compactText, filled && styles.onColor, event.done && styles.doneText, event.overdue && { color: OVERDUE }]}>
-          {filled || isTask ? event.title : `${formatTime(event.start, settings.clock24)} ${event.title}`}
-        </Text>
-      </Pressable>
-    );
-  }
 
   return (
     <Pressable
@@ -128,10 +115,5 @@ const styles = StyleSheet.create({
   badge: { fontSize: 11, fontWeight: '700', color: colors.textMuted },
   overdue: { fontSize: 11, fontWeight: '800', color: '#FFFFFF', backgroundColor: OVERDUE, borderRadius: 4, paddingHorizontal: 5, overflow: 'hidden' },
   box: { width: 22, height: 22, borderRadius: 5, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 2, backgroundColor: colors.surface },
-  boxSmall: { width: 14, height: 14, borderRadius: 3, borderWidth: 1.5, marginTop: 0, marginRight: 4 },
   tick: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
-  tickSmall: { fontSize: 9 },
-  compact: { flexDirection: 'row', alignItems: 'center', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1, marginBottom: 2 },
-  dot: { width: 6, height: 6, borderRadius: 3, marginRight: 4 },
-  compactText: { flex: 1, fontSize: 11, color: colors.text },
 });

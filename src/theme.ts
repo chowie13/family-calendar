@@ -10,6 +10,7 @@ export const colors = {
   accentText: '#FFFFFF',
   today: '#2F6F62',
   family: '#8A8378',
+  overdue: '#B5443B',
 };
 
 /** One color per family member, chosen to stay readable as white text and as a tint. */
@@ -23,8 +24,8 @@ export const radius = { sm: 6, md: 10, lg: 16 };
 /** Screens at least this wide (in dp) get the wall-tablet layout. The Lenovo M10 is 1280 x 800 dp. */
 export const TABLET_MIN_WIDTH = 900;
 
-/** Adds transparency to a #RRGGBB color, for tinted event backgrounds. */
-export function tint(hex: string, alpha: number): string {
-  const a = Math.round(alpha * 255).toString(16).padStart(2, '0');
-  return `${hex}${a}`;
+/** A #RRGGBB color mixed into white, for event backgrounds. Solid, so grid lines don't show through. */
+export function tint(hex: string, amount: number): string {
+  const part = (i: number) => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * amount);
+  return `rgb(${part(1)}, ${part(3)}, ${part(5)})`;
 }

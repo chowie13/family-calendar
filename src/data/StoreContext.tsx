@@ -33,3 +33,12 @@ export function useEvents(from: Date, to: Date): CalendarEvent[] {
   );
   return events;
 }
+
+/** Tasks missed before today, for the All view. Only read while `on`. */
+export function useOverdue(today: Date, on: boolean): CalendarEvent[] {
+  const store = useStore();
+  const [tasks, setTasks] = useState<CalendarEvent[]>([]);
+  const todayMs = today.getTime();
+  useEffect(() => (on ? store.subscribeOverdue(new Date(todayMs), setTasks) : undefined), [store, todayMs, on]);
+  return on ? tasks : [];
+}

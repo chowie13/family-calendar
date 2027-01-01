@@ -1,13 +1,16 @@
 // Adding and changing appointments and tasks (docs/decisions/calendar.md).
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActionError } from '../core/actions';
-import { canEdit, canTick } from '../core/rights';
 import { DateField, TimeField } from '../components/DateTimeFields';
 import { Button, ChoiceDialog, ErrorText, Field, Input, Segmented, Sheet, type Choice } from '../components/ui';
-import { useApp, usePeople } from '../data/AppContext';
-import { addItem, deleteItem, editItem, setDone, type ItemEdit, type RepeatScope } from '../data/itemActions';
-import { addDays, startOfDay, WEEKDAY_NAMES } from '../lib/dates';
+import { EventCard } from '../components/EventCard';
+import { useApp, usePeople, type AddTarget } from '../data/AppContext';
+import { useEvents, useMembers } from '../data/StoreContext';
+import { addItem, editItem, type ItemEdit, type RepeatScope } from '../data/itemActions';
+import { longDate } from '../lib/agenda';
+import { addDays, isSameDay, startOfDay, WEEKDAY_NAMES } from '../lib/dates';
+import { eventsOnDay } from '../lib/events';
 import { dateKey, describeRepeat, parseDateKey, type RepeatRule } from '../lib/recurrence';
 import { colors, radius } from '../theme';
 import type { CalendarEvent, ItemKind } from '../types';
@@ -19,7 +22,6 @@ export function friendlyError(e: unknown): string {
   const code = e instanceof Error ? e.message : String(e);
   const map: Record<string, string> = {
     'not-your-item': 'Only parents, or the person who added it, can change this.',
-    'not-your-task': 'This task is for someone else.',
     'just-me-only': 'You can only delete this for yourself.',
     'parents-only': 'Only parents can do that.',
     'stationary-actor-must-be-parent': 'Enter a parent PIN first.',
@@ -51,11 +53,13 @@ interface Draft {
   isPrivate: boolean;
 }
 
-function newDraft(day: Date): Draft {
+/** At the pressed time, if there was one. Otherwise the next full hour today, or 9:00 on another day. A task starts with no set time. */
+function newDraft({ day, minutes, memberIds = [] }: AddTarget): Draft {
   const now = new Date();
   const start = startOfDay(day);
-  start.setHours(Math.min(23, now.getHours() + 1), 0, 0, 0);
-  return { kind: 'appointment', title: '', start, end: new Date(start.getTime() + HOUR), allDay: false, hasTime: true, memberIds: [], location: '', notes: '', repeat: null, isPrivate: false };
+  if (minutes !== undefined) start.setHours(0, minutes, 0, 0);
+  else start.setHours(isSameDay(day, now) ? Math.min(23, now.getHours() + 1) : 9, 0, 0, 0);
+  return { kind: 'appointment', title: '', start, end: new Date(start.getTime() + HOUR), allDay: false, hasTime: false, memberIds, location: '', notes: '', repeat: null, isPrivate: false };
 }
 
 function draftFrom(e: CalendarEvent): Draft {
@@ -83,6 +87,11 @@ function withTime(d: Draft): Partial<Draft> {
   return { start, end: new Date(start.getTime() + HOUR) };
 }
 
+/** A date with no time yet (midnight) becomes 9:00. */
+function atNine(d: Date): Date {
+  return d.getHours() === 0 && d.getMinutes() === 0 ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9) : d;
+}
+
 function toEdit(d: Draft): ItemEdit {
   const task = d.kind === 'task';
   const allDay = task ? !d.hasTime : d.allDay;
@@ -106,44 +115,26 @@ function toEdit(d: Draft): ItemEdit {
   };
 }
 
-type Pending =
-  | { step: 'saveScope' }
-  | { step: 'deleteScope' }
-  | { step: 'deleteWho'; scope: RepeatScope }
-  | null;
-
-export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () => void }) {
+export function EventEditor(p: { event?: CalendarEvent; add?: AddTarget; onCancel: () => void; onSaved: () => void }) {
   const app = useApp();
   const { session, actor, settings } = app;
   const people = usePeople(session).filter((x) => !x.archived);
   const existing = p.event ?? null;
-  const [draft, setDraft] = useState<Draft>(() => (existing ? draftFrom(existing) : newDraft(p.day ?? new Date())));
+  const [draft, setDraft] = useState<Draft>(() => (existing ? draftFrom(existing) : newDraft(p.add ?? { day: new Date() })));
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<Pending>(null);
+  const [askWhich, setAskWhich] = useState(false);
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
 
-  const record = existing ? session.db.getRecord(existing.recordId) : undefined;
-  const actorInfo = session.actions.actor(actor);
-  const editable = !record || canEdit(session.hub.registry, actorInfo, record, ['title']).ok;
-  const deleteChoices = useMemo(() => {
-    if (!record) return [] as ('everyone' | 'justMe')[];
-    try {
-      return session.actions.deleteChoices(actor, record.id);
-    } catch {
-      return [];
-    }
-  }, [record, actor, session]);
   const canMakePrivate = session.mode === 'mobile' && !!actor;
-  const mayTick = !!record && existing?.kind === 'task' && canTick(session.hub.registry, actorInfo, record).ok;
   const repeating = !!existing?.occurrence;
   const withStart = (start: Date): Partial<Draft> => ({ start, ...(repeating ? {} : { repeat: followDate(draft.repeat, draft.start, start) }) });
 
   const run = (fn: () => void) => {
     try {
       fn();
-      p.onClose();
+      p.onSaved();
     } catch (e) {
-      setPending(null);
+      setAskWhich(false);
       setError(e instanceof ActionError || e instanceof Error ? friendlyError(e) : String(e));
     }
   };
@@ -160,53 +151,34 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
   const onSave = () => {
     if (repeating) {
       setError(null);
-      setPending({ step: 'saveScope' });
+      setAskWhich(true);
     } else save();
   };
 
   const repeatChanged = JSON.stringify(draft.repeat) !== JSON.stringify(existing?.repeat ?? null);
   const scopeChoices: Choice<RepeatScope>[] = [
-    ...(pending?.step === 'saveScope' && repeatChanged ? [] : [{ value: 'one' as const, label: 'This one only' }]),
+    ...(repeatChanged ? [] : [{ value: 'one' as const, label: 'This one only' }]),
     { value: 'following', label: 'This and the following ones' },
     { value: 'all', label: 'All of them' },
   ];
 
-  const startDelete = () => {
-    setError(null);
-    // Choosing which repeats to delete changes the item, so it needs edit rights; otherwise it's all of them, just for me.
-    if (repeating && editable) setPending({ step: 'deleteScope' });
-    else setPending({ step: 'deleteWho', scope: 'all' });
-  };
-  const whoChoices: Choice<'everyone' | 'justMe'>[] = existing?.private
-    ? [{ value: 'everyone', label: 'Delete', kind: 'danger', detail: 'Only you can see this.' }]
-    : deleteChoices.map((w) =>
-    w === 'everyone'
-      ? { value: 'everyone', label: 'Delete for everyone', kind: 'danger' as const, detail: 'Removed for the whole family. Others are told it was deleted.' }
-      : { value: 'justMe', label: 'Delete just for me', detail: 'Hidden from your view only; everyone else still has it. You can bring it back in Settings.' },
-  );
-
-  const title = existing ? (editable ? `Edit ${draft.kind === 'task' ? 'task' : 'appointment'}` : draft.title) : 'New';
+  const title = existing ? `Edit ${draft.kind === 'task' ? 'task' : 'appointment'}` : 'New';
 
   return (
     <Sheet
       visible
       title={title}
-      onClose={p.onClose}
+      onClose={p.onCancel}
       footer={
         <>
-          {existing && (deleteChoices.length > 0 || editable) ? <Button label="Delete" kind="danger" onPress={startDelete} /> : null}
-          {existing && mayTick ? (
-            <Button label={existing.done ? 'Mark not done' : 'Mark done'} onPress={() => run(() => setDone(session.actions, actor, existing, !existing.done))} />
-          ) : null}
-          <Button label={editable ? 'Cancel' : 'Close'} onPress={p.onClose} />
-          {editable ? <Button label="Save" kind="primary" onPress={onSave} /> : null}
+          <Button label="Cancel" onPress={p.onCancel} />
+          <Button label="Save" kind="primary" onPress={onSave} />
         </>
       }
     >
-      {!editable && <Text style={styles.note}>Only parents, or the person who added it, can change this.</Text>}
-      {existing?.split && <Text style={styles.note}>This was changed two ways at once and split in two. A parent can merge the versions.</Text>}
+      {p.add?.showDay ? <AlreadyOnDay day={p.add.day} /> : null}
 
-      <View pointerEvents={editable ? 'auto' : 'none'} style={[styles.form, !editable && styles.readOnly]}>
+      <View style={styles.form}>
         {!existing && (
           <Segmented
             value={draft.kind}
@@ -218,7 +190,7 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
           />
         )}
         <Field label={draft.kind === 'task' ? 'Task' : 'Title'}>
-          <Input value={draft.title} onChangeText={(title) => set({ title })} placeholder={draft.kind === 'task' ? 'e.g. Renew car registration' : 'e.g. Dentist'} accessibilityLabel="Title" autoFocus={!existing} />
+          <Input value={draft.title} onChangeText={(title) => set({ title })} placeholder={draft.kind === 'task' ? 'e.g. Renew car registration' : 'e.g. Dentist'} accessibilityLabel="Title" autoFocus={!existing && !p.add?.showDay} />
         </Field>
 
         {draft.kind === 'appointment' ? (
@@ -272,7 +244,7 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
                 {draft.hasTime && <TimeField value={draft.start} clock24={settings.clock24} label="Due time" onChange={(start) => set({ ...withStart(start), end: start })} />}
               </View>
             </Field>
-            <Toggle label="Due at a set time" value={draft.hasTime} onChange={(hasTime) => set({ hasTime })} />
+            <Toggle label="Due at a set time" value={draft.hasTime} onChange={(hasTime) => set(hasTime ? { hasTime, start: atNine(draft.start) } : { hasTime })} />
           </>
         )}
 
@@ -286,7 +258,7 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
                   onPress={() => set({ memberIds: on ? draft.memberIds.filter((x) => x !== m.id) : [...draft.memberIds, m.id] })}
                   style={[styles.chip, { borderColor: m.color }, on && { backgroundColor: m.color }]}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
+                  aria-selected={on}
                 >
                   <Text style={[styles.chipText, { color: on ? '#FFFFFF' : m.color }]}>{m.name}</Text>
                 </Pressable>
@@ -310,43 +282,36 @@ export function EventEditor(p: { event?: CalendarEvent; day?: Date; onClose: () 
       <ErrorText text={error} />
 
       <ChoiceDialog
-        visible={pending?.step === 'saveScope'}
+        visible={askWhich}
         title="Change which ones?"
         message="This repeats."
         choices={scopeChoices}
         onChoose={(scope) => save(scope)}
-        onCancel={() => setPending(null)}
-      />
-      <ChoiceDialog
-        visible={pending?.step === 'deleteScope'}
-        title="Delete which ones?"
-        message="This repeats."
-        choices={[
-          { value: 'one' as const, label: 'This one only' },
-          { value: 'following' as const, label: 'This and the following ones' },
-          { value: 'all' as const, label: 'All of them' },
-        ]}
-        onChoose={(scope) => {
-          if (scope === 'all') setPending({ step: 'deleteWho', scope });
-          else run(() => deleteItem(session.actions, actor, existing as CalendarEvent, scope, 'everyone'));
-        }}
-        onCancel={() => setPending(null)}
-      />
-      <ChoiceDialog
-        visible={pending?.step === 'deleteWho'}
-        title="Delete"
-        message={whoChoices.length ? undefined : 'You can’t delete this.'}
-        choices={whoChoices}
-        onChoose={(who) => run(() => deleteItem(session.actions, actor, existing as CalendarEvent, pending && 'scope' in pending ? pending.scope : 'all', who))}
-        onCancel={() => setPending(null)}
+        onCancel={() => setAskWhich(false)}
       />
     </Sheet>
   );
 }
 
+/** What's already on the day, from the month view: press one to open it. */
+function AlreadyOnDay({ day }: { day: Date }) {
+  const members = useMembers();
+  const events = eventsOnDay(useEvents(startOfDay(day), addDays(startOfDay(day), 1)), day);
+  if (events.length === 0) return null;
+  return (
+    <View>
+      <Text style={styles.dayTitle}>{longDate(day, new Date())}</Text>
+      {events.map((e) => (
+        <EventCard key={e.id} event={e} members={members} day={day} />
+      ))}
+      <Text style={styles.dayTitle}>Add something new</Text>
+    </View>
+  );
+}
+
 function Toggle(p: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <Pressable style={styles.toggle} onPress={() => p.onChange(!p.value)} accessibilityRole="checkbox" accessibilityState={{ checked: p.value }}>
+    <Pressable style={styles.toggle} onPress={() => p.onChange(!p.value)} accessibilityRole="checkbox" aria-checked={p.value}>
       <View style={[styles.box, p.value && styles.boxOn]}>{p.value ? <Text style={styles.tick}>✓</Text> : null}</View>
       <Text style={styles.toggleText}>{p.label}</Text>
     </Pressable>
@@ -396,7 +361,7 @@ function RepeatEditor(p: { rule: RepeatRule | null; first: Date; weekStartsOn: n
                     }}
                     style={[styles.dayChip, on && styles.dayChipOn]}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: on }}
+                    aria-selected={on}
                   >
                     <Text style={[styles.dayChipText, on && styles.dayChipTextOn]}>{WEEKDAY_NAMES[wd].slice(0, 3)}</Text>
                   </Pressable>
@@ -464,7 +429,7 @@ function Stepper(p: { value: number; min: number; max: number; onChange: (n: num
 
 const styles = StyleSheet.create({
   form: { gap: 16 },
-  readOnly: { opacity: 0.85 },
+  dayTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: 8, marginTop: 4 },
   note: { fontSize: 14, color: colors.textMuted, backgroundColor: colors.surfaceMuted, padding: 10, borderRadius: radius.md },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' },
   grow: { flexGrow: 1, minWidth: 180 },

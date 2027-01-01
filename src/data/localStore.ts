@@ -5,6 +5,7 @@ import { C, FAMILY_RECORD_ID, type PersonFields, type SyncRecord } from '../core
 import type { Engine } from '../core/replica';
 import { showOnDevice, viewOf } from '../core/visibility.ts';
 import { settingsRecordId } from '../core/actions.ts';
+import { missedTasks } from '../lib/agenda.ts';
 import { expandItem, type ItemFields } from '../lib/calendarItems.ts';
 import { DEFAULT_SETTINGS, type CalendarEvent, type CalendarSettings, type Member, type Person } from '../types.ts';
 import type { CalendarStore } from './store';
@@ -50,6 +51,17 @@ export function createLocalCalendarStore(engine: Engine, now: () => Date = () =>
         for (const r of db.queryRecords({ collection: C.events, overlaps: { from: from.getTime(), to: to.getTime() } })) {
           if (!visible(r)) continue;
           out.push(...expandItem({ id: r.id, fields: r.fields, isPrivate: r.visibility.kind === 'private', split: !!r.conflict }, from, to, now()));
+        }
+        onChange(out);
+      });
+    },
+    subscribeOverdue(today, onChange) {
+      return watch(() => {
+        const out: CalendarEvent[] = [];
+        for (const r of db.queryRecords({ collection: C.events, overlaps: { from: 0, to: today.getTime() } })) {
+          if (r.fields.kind !== 'task' || (!r.fields.repeat && r.fields.done === true) || !visible(r)) continue;
+          const past = expandItem({ id: r.id, fields: r.fields, isPrivate: r.visibility.kind === 'private', split: !!r.conflict }, new Date(0), today, now());
+          out.push(...missedTasks(past, today));
         }
         onChange(out);
       });

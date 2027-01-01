@@ -27,12 +27,12 @@ A family organizer: a wall tablet plus each family member's own phone or tablet,
 - **Test devices:** the real devices the app is tested on are listed in [test-devices.md](test-devices.md).
 - **Phones:** iPhone and Android, each with the **native app** (Greg, 2026-12-02). iPhones need the Apple Developer account ($99/year), bought when it's time to install. **No web app**: it was scrapped (Greg, 2026-12-02).
 
-## What's built (as of 2026-12-27)
+## What's built (as of 2026-12-28)
 
-- **Test build 3** (Android APK and Windows app; it replaces build 2, which had bugs in repeating items):
+- **Test build 4** (Android APK and Windows app), with Greg's changes after trying build 3:
   - **First setup** of the real family.
   - **People:** add, change, archive, restore and delete for good.
-  - **Calendar:** day, week and month views, adding and changing appointments and tasks, repeats, private events, ticking tasks off, and the week start and clock settings.
+  - **Calendar:** day, week, month and All views, a details screen, adding and changing appointments and tasks, repeats, private events, ticking tasks off, and the week start and clock settings.
   - **Saving:** data is kept on each device. Each device is on its own: they don't sync with each other yet.
 - **The foundation for every area, tested but without screens yet:**
   - **Saving on the device**, in a small database on each phone and tablet.
